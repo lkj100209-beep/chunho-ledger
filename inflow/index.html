@@ -261,68 +261,79 @@ function logV(){return '<button class="btn s" id="back" style="margin-bottom:10p
 $('refresh').onclick=function(){S.ifTried=0;inflowLoad();load().then(function(){toast('최신 내용으로 바꿨어요')})};
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&localStorage.getItem('tok'))load()});
 
-// ===== 유입: 플레이스 유입(막대)과 장부 총매출(점선) =====
+// ===== 유입: 고른 기간 하나(하루·한 주·한 달)의 유입·매출·손님 정보 =====
 // 유입 자료는 업무지시판 '마케팅_플레이스유입' 탭(매일 오전 11시 AI가 스마트플레이스 통계에서 기록). 서버 요청 'inflow'.
 var IFC='#ef7a8c',IMC='#5aa9e6',AGES=['10대','20대','30대','40대','50대','60대','70대+'],CHN=['네이버지도','네이버검색','네이버 광고','기타'];
 function inflowLoad(){if(S.ifLoading)return;S.ifLoading=1;S.ifErr='';call('inflow').then(function(j){S.ifLoading=0;S.inflow=j.data;S.ifTried=1;try{localStorage.setItem('ifCache',JSON.stringify(j.data))}catch(e){}if(TAB==='inflow')render()}).catch(function(e){S.ifLoading=0;S.ifTried=1;S.ifErr=e.message;if(TAB==='inflow')render()})}
 function ifRows(){if(!S.inflow){try{S.inflow=JSON.parse(localStorage.getItem('ifCache')||'null')}catch(e){}}return S.inflow&&S.inflow.rows||[]}
 function monday(s){var d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return iso(d)}
 function pear(a,b){var n=a.length,ma=0,mb=0,i,s=0,sa=0,sb=0;for(i=0;i<n;i++){ma+=a[i];mb+=b[i]}ma/=n;mb/=n;for(i=0;i<n;i++){s+=(a[i]-ma)*(b[i]-mb);sa+=(a[i]-ma)*(a[i]-ma);sb+=(b[i]-mb)*(b[i]-mb)}return sa&&sb?s/Math.sqrt(sa*sb):0}
-function ifBuckets(){var rows=ifRows();if(!rows.length)return [];var last=rows[rows.length-1][0],P=S.ifp||'day',anchor=S.ifEnd||last,out=[],i,s;
- if(P==='day'){for(i=34;i>=0;i--){s=addD(anchor,-i);out.push({lab:md(s),s:s,e:s})}}
- else if(P==='week'){var m0=monday(anchor);for(i=12;i>=0;i--){s=addD(m0,-7*i);out.push({lab:md(s),s:s,e:addD(s,6)})}}
- else{var y=Number(anchor.slice(0,4));for(i=1;i<=12;i++){out.push({lab:i+'월',s:y+'-'+String(i).padStart(2,'0')+'-01',e:iso(new Date(y,i,0))})}}
+function ifRange(P,s){if(P==='day')return {s:s,e:s};if(P==='week'){var m=monday(s);return {s:m,e:addD(m,6)}}var y=+s.slice(0,4),mo=+s.slice(5,7);return {s:s.slice(0,8)+'01',e:iso(new Date(y,mo,0))}}
+function ifShift(P,s,k){var d=pd(s);if(P==='day')d.setDate(d.getDate()+k);else if(P==='week')d.setDate(d.getDate()+7*k);else{d.setDate(1);d.setMonth(d.getMonth()+k)}return iso(d)}
+function ifFill(b,M,SD,last){b.pv=0;b.f=0;b.m=0;b.u=0;b.af=[0,0,0,0,0,0,0];b.am=[0,0,0,0,0,0,0];b.ch=[0,0,0,0];b.kw={};b.sales=0;b.sd=0;b.past=0;b.nd=0;
+ dates(b).forEach(function(s){if(s>last)return;b.past++;var r=M[s],k;if(r){b.nd++;b.pv+=r[1];b.f+=r[2];b.m+=r[3];b.u+=r[4];for(k=0;k<7;k++){b.af[k]+=r[5][k];b.am[k]+=r[6][k]}b.ch[0]+=r[7];b.ch[1]+=r[8];b.ch[2]+=r[9];b.ch[3]+=r[10];
+  String(r[11]||'').split(', ').forEach(function(t){var mm=t.match(/^(.*)\((\d+)\)$/);if(mm)b.kw[mm[1]]=(b.kw[mm[1]]||0)+Number(mm[2])})}
+  if(SD[s]){b.sales+=SD[s];b.sd++}});
+ b.full=b.sales>0&&b.past>0&&b.sd>=Math.max(1,Math.floor(b.past*0.85));return b}
+function ifLabel(P,b){return P==='day'?md(b.s)+' ('+wd(b.s)+')':P==='week'?md(b.s)+' ~ '+md(b.e):b.s.slice(0,4)+'년 '+Number(b.s.slice(5,7))+'월'}
+function ifWindow(P,cur,last){var out=[],i;
+ if(P==='month'){var y=cur.slice(0,4);for(i=1;i<=12;i++)out.push(ifRange('month',y+'-'+String(i).padStart(2,'0')+'-01'));return out}
+ var N=P==='day'?21:12,half=Math.floor(N/2),lastB=ifRange(P,last).s,curB=ifRange(P,cur).s,k=0,x=curB;
+ while(k<half&&x<lastB){x=ifShift(P,x,1);k++}
+ var start=ifShift(P,curB,-(N-1-k));for(i=0;i<N;i++)out.push(ifRange(P,ifShift(P,start,i)));return out}
+function ifCtx(){var rows=ifRows(),first=rows[0][0],last=rows[rows.length-1][0],P=S.ifp||'day';
+ if(!S.ifCur||S.ifCur>last)S.ifCur=last;if(S.ifCur<first)S.ifCur=first;
  var M={},SD={};rows.forEach(function(r){M[r[0]]=r});(D.days||[]).forEach(function(x){if(x.sales>0)SD[x.d]=x.sales});
- out.forEach(function(b){b.pv=0;b.f=0;b.m=0;b.u=0;b.af=[0,0,0,0,0,0,0];b.am=[0,0,0,0,0,0,0];b.ch=[0,0,0,0];b.kw={};b.sales=0;b.sd=0;b.nd=0;b.past=0;
-  dates(b).forEach(function(s){var r=M[s],k;if(s<D.today)b.past++;if(r){b.nd++;b.pv+=r[1];b.f+=r[2];b.m+=r[3];b.u+=r[4];for(k=0;k<7;k++){b.af[k]+=r[5][k];b.am[k]+=r[6][k]}b.ch[0]+=r[7];b.ch[1]+=r[8];b.ch[2]+=r[9];b.ch[3]+=r[10];
-   String(r[11]||'').split(', ').forEach(function(t){var mm=t.match(/^(.*)\((\d+)\)$/);if(mm)b.kw[mm[1]]=(b.kw[mm[1]]||0)+Number(mm[2])})}
-   if(SD[s]){b.sales+=SD[s];b.sd++}});
-  b.full=b.sales>0&&b.past>0&&b.sd>=Math.max(1,Math.floor(b.past*0.85))});
- return out}
-function ifLabel(b){var P=S.ifp||'day';return P==='day'?md(b.s)+' ('+wd(b.s)+')':P==='week'?md(b.s)+' ~ '+md(b.e):Number(b.s.slice(5,7))+'월'}
+ var b=ifFill(ifRange(P,S.ifCur),M,SD,last);
+ var pr=ifRange(P,P==='day'?addD(S.ifCur,-7):ifShift(P,b.s,-1));if(P!=='day'&&b.e>last)pr.e=addD(pr.s,b.past-1);ifFill(pr,M,SD,last);
+ var W=ifWindow(P,S.ifCur,last).map(function(x){return ifFill(x,M,SD,last)});
+ return {P:P,first:first,last:last,b:b,pr:pr,W:W}}
 function inflow(){
  var rows=ifRows();if(!S.ifTried&&!S.ifLoading)inflowLoad();
  var P=S.ifp||'day',h='<div class="seg" id="ifper"><button data-v="day" class="'+(P==='day'?'on':'')+'">일별</button><button data-v="week" class="'+(P==='week'?'on':'')+'">주별</button><button data-v="month" class="'+(P==='month'?'on':'')+'">월별</button></div>';
  if(!rows.length)return h+'<div class="card"><div class="empty">'+(S.ifErr?'유입 자료를 못 불러왔어요: '+esc(S.ifErr):'유입 자료를 불러오는 중이에요…')+'</div></div>';
- var B=ifBuckets(),first=B[0],lastB=B[B.length-1];
- h+='<div class="dnav"><button class="ib" id="ifPrev">◀</button><div style="flex:1;text-align:center;font-weight:800">'+(P==='month'?first.s.slice(0,4)+'년':md(first.s)+' ~ '+md(lastB.e))+'</div><button class="ib" id="ifNext">▶</button></div>';
- var pv=0,sa=0,spv=0,pairs=[];B.forEach(function(b){pv+=b.pv;if(b.full){sa+=b.sales;spv+=b.pv;if(b.pv>0)pairs.push([b.pv,b.sales])}});
- var unit=P==='day'?'일':P==='week'?'주':'개월',r=pairs.length>=8?pear(pairs.map(function(x){return x[0]}),pairs.map(function(x){return x[1]})):null;
- var rTxt=r===null?'자료 쌓는 중':(Math.round(r*100)/100).toFixed(2),rSub=r===null?'장부 있는 '+unit+(P==='week'?'가 ':'이 ')+pairs.length+'개뿐 (8개부터 계산)':r>=0.7?'강하게 같이 움직여요':r>=0.4?'같이 움직이는 편이에요':r>=0.2?'약하게 관련 있어요':r>-0.2?'관련이 거의 없어요':'반대로 움직여요';
- h+='<div class="g2" style="margin-bottom:12px"><div class="card"><div class="lb">플레이스 유입</div><div class="mid">'+f(pv)+'회</div></div><div class="card"><div class="lb">장부 총매출</div><div class="mid">'+man(sa)+'원</div></div>'+
-  '<div class="card"><div class="lb">유입·매출 상관도</div><div class="mid'+(r!==null&&r>=0.4?' pos':'')+'">'+rTxt+'</div><div class="lb">'+rSub+'</div></div><div class="card"><div class="lb">유입 1회당 매출</div><div class="mid">'+(spv?f(sa/spv)+'원':'—')+'</div><div class="lb">장부 있는 '+unit+' 기준</div></div></div>';
- h+='<div class="card"><div class="leg"><span><i></i>플레이스 유입</span><span><b></b>장부 총매출</span></div><svg class="ifsvg" id="ifc"></svg><div class="lb" id="ifTip" style="min-height:18px;margin-top:6px">막대를 누르면 그 기간 손님 정보를 볼 수 있어요</div></div>';
- var sel=S.ifSel!=null&&B[S.ifSel]?[B[S.ifSel]]:B,T={f:0,m:0,u:0,af:[0,0,0,0,0,0,0],am:[0,0,0,0,0,0,0],ch:[0,0,0,0],kw:{}};
- sel.forEach(function(b){T.f+=b.f;T.m+=b.m;T.u+=b.u;for(var k=0;k<7;k++){T.af[k]+=b.af[k];T.am[k]+=b.am[k]}for(k=0;k<4;k++)T.ch[k]+=b.ch[k];for(var w in b.kw)T.kw[w]=(T.kw[w]||0)+b.kw[w]});
- var title=S.ifSel!=null&&B[S.ifSel]?ifLabel(B[S.ifSel]):'보이는 기간 전체';
- h+='<div class="h" style="margin-top:4px">'+title+(S.ifSel!=null?'<button class="btn s" id="ifAll">전체 보기</button>':'<span>'+md(first.s)+' ~ '+md(lastB.e)+'</span>')+'</div>';
- var fp=T.f+T.m?Math.round(T.f/(T.f+T.m)*100):0;
- h+='<div class="card"><div class="h" style="margin:0">성별<span>모름 '+f(T.u)+'회 제외</span></div>'+(T.f+T.m?'<div class="gbar"><div style="width:'+fp+'%;background:'+IFC+'">여성 '+fp+'%</div><div style="width:'+(100-fp)+'%;background:'+IMC+'">남성 '+(100-fp)+'%</div></div>':'<div class="lb" style="margin:8px 0">네이버가 아직 성별을 집계하지 않았어요 (보통 며칠 뒤 채워져요)</div>');
- var mx=Math.max.apply(null,T.af.concat(T.am))||1;
- h+='<div class="h" style="margin:12px 0 4px">연령별<span>왼쪽 여성 · 오른쪽 남성</span></div>'+AGES.map(function(a,i){return '<div class="arow"><span>'+a+'</span><span class="l"><em>'+f(T.af[i])+'</em><i style="width:'+(T.af[i]/mx*78)+'%;background:'+IFC+'"></i></span><span class="r"><i style="width:'+(T.am[i]/mx*78)+'%;background:'+IMC+'"></i><em>'+f(T.am[i])+'</em></span></div>'}).join('')+'</div>';
- var ct=T.ch[0]+T.ch[1]+T.ch[2]+T.ch[3]||1,cm=Math.max.apply(null,T.ch)||1;
- h+='<div class="card"><div class="h" style="margin:0 0 4px">어디서 들어왔나</div>'+CHN.map(function(c,i){return '<div class="bar"><span class="n">'+c+'</span><span class="t"><i style="width:'+(T.ch[i]/cm*100)+'%"></i></span><span class="v">'+f(T.ch[i])+' · '+Math.round(T.ch[i]/ct*100)+'%</span></div>'}).join('');
- var kws=Object.keys(T.kw).map(function(k){return [k,T.kw[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,6);
- if(kws.length)h+='<div class="h" style="margin:12px 0 6px">많이 찾은 검색어<span>날마다 상위 3개 합계</span></div><div class="kw">'+kws.map(function(k){return '<span>'+esc(k[0])+'<em>'+f(k[1])+'</em></span>'}).join('')+'</div>';
- h+='</div><a class="btn o" href="../" style="margin:4px 0 12px">장부 앱 열기</a><div class="lb" style="text-align:center;margin:4px 0 10px">유입은 매일 오전 11시에 AI가 스마트플레이스에서 가져와요'+(S.inflow&&S.inflow.at?' · 마지막 '+esc(S.inflow.at):'')+'</div>';
+ var C=ifCtx(),b=C.b,pr=C.pr,last=C.last,part=P!=='day'&&b.e>last;
+ var cmp=P==='day'?'지난주 '+wd(b.s):P==='week'?(part?'지난주 같은 기간':'지난주'):(part?'지난달 같은 기간':'지난달');
+ var dl=function(a,p){if(!p)return '<span class="mut">'+cmp+' 자료 없음</span>';var x=Math.round((a-p)/p*100);return '<span class="'+(x>=0?'pos':'neg')+'">'+(x>=0?'▲ ':'▼ ')+Math.abs(x)+'%</span> <span class="mut">'+cmp+' 대비</span>'};
+ h+='<div class="dnav"><button class="ib" id="ifPrev"'+(b.s<=C.first?' disabled style="opacity:.35"':'')+'>◀</button><div style="flex:1;text-align:center;font-weight:800">'+ifLabel(P,b)+(part?'<div class="lb" style="font-weight:400">'+md(last)+'까지 집계</div>':'')+'</div><button class="ib" id="ifNext"'+(b.e>=last?' disabled style="opacity:.35"':'')+'>▶</button></div>';
+ var unitN=P==='day'?'이날':P==='week'?'이번 주':'이번 달';
+ var salesTxt=b.sales?man(b.sales)+'원':'장부 없음',salesSub=b.sales?(b.full?(pr.full?dl(b.sales,pr.sales):'<span class="mut">장부 기준</span>'):'<span class="mut">장부 '+b.sd+'/'+b.past+'일만 입력</span>'):'<span class="mut">장부에 매출을 넣으면 나와요</span>';
+ var W=C.W.filter(function(x){return x.full&&x.pv>0}),r=W.length>=8?pear(W.map(function(x){return x.pv}),W.map(function(x){return x.sales})):null;
+ h+='<div class="g2" style="margin-bottom:12px"><div class="card"><div class="lb">플레이스 유입</div><div class="mid">'+f(b.pv)+'회</div><div class="lb">'+dl(b.pv,pr.pv)+'</div></div>'+
+  '<div class="card"><div class="lb">장부 총매출</div><div class="mid">'+salesTxt+'</div><div class="lb">'+salesSub+'</div></div>'+
+  '<div class="card"><div class="lb">유입 1회당 매출</div><div class="mid">'+(b.sales&&b.pv?f(b.sales/b.pv)+'원':'—')+'</div><div class="lb">'+(P==='day'?'':'하루 평균 유입 '+f(b.past?b.pv/b.past:0)+'회')+'</div></div>'+
+  '<div class="card"><div class="lb">'+unitN+' 성별</div><div class="mid">'+(b.f+b.m?'여 '+Math.round(b.f/(b.f+b.m)*100)+' · 남 '+(100-Math.round(b.f/(b.f+b.m)*100)):'집계 전')+'</div><div class="lb">'+(b.f+b.m?'단위 %':'네이버가 며칠 뒤 채워요')+'</div></div></div>';
+ var rTxt=r===null?'':' · 그래프 기간 유입·매출 상관도 <b class="'+(r>=0.4?'pos':'')+'">'+(Math.round(r*100)/100).toFixed(2)+'</b>';
+ h+='<div class="card"><div class="leg"><span><i></i>플레이스 유입</span><span><b></b>장부 총매출</span></div><svg class="ifsvg" id="ifc"></svg><div class="lb" style="margin-top:6px">막대를 누르면 그 '+(P==='day'?'날':P==='week'?'주':'달')+'로 바뀌어요'+rTxt+'</div></div>';
+ h+='<div class="h" style="margin-top:4px">'+ifLabel(P,b)+' 손님 정보<span>'+(P==='day'?'하루':P==='week'?'한 주':'한 달')+' 합계</span></div>';
+ var fp=b.f+b.m?Math.round(b.f/(b.f+b.m)*100):0;
+ h+='<div class="card"><div class="h" style="margin:0">성별<span>모름 '+f(b.u)+'회 제외</span></div>'+(b.f+b.m?'<div class="gbar"><div style="width:'+fp+'%;background:'+IFC+'">여성 '+fp+'% · '+f(b.f)+'</div><div style="width:'+(100-fp)+'%;background:'+IMC+'">남성 '+(100-fp)+'% · '+f(b.m)+'</div></div>':'<div class="lb" style="margin:8px 0">네이버가 아직 성별을 집계하지 않았어요 (보통 며칠 뒤 채워져요)</div>');
+ var mx=Math.max.apply(null,b.af.concat(b.am))||1;
+ h+='<div class="h" style="margin:12px 0 4px">연령별<span>왼쪽 여성 · 오른쪽 남성</span></div>'+AGES.map(function(a,i){return '<div class="arow"><span>'+a+'</span><span class="l"><em>'+f(b.af[i])+'</em><i style="width:'+(b.af[i]/mx*78)+'%;background:'+IFC+'"></i></span><span class="r"><i style="width:'+(b.am[i]/mx*78)+'%;background:'+IMC+'"></i><em>'+f(b.am[i])+'</em></span></div>'}).join('')+'</div>';
+ var ct=b.ch[0]+b.ch[1]+b.ch[2]+b.ch[3]||1,cm=Math.max.apply(null,b.ch)||1;
+ h+='<div class="card"><div class="h" style="margin:0 0 4px">어디서 들어왔나</div>'+CHN.map(function(c,i){return '<div class="bar"><span class="n">'+c+'</span><span class="t"><i style="width:'+(b.ch[i]/cm*100)+'%"></i></span><span class="v">'+f(b.ch[i])+' · '+Math.round(b.ch[i]/ct*100)+'%</span></div>'}).join('');
+ var kws=Object.keys(b.kw).map(function(k){return [k,b.kw[k]]}).sort(function(x,y){return y[1]-x[1]}).slice(0,6);
+ if(kws.length)h+='<div class="h" style="margin:12px 0 6px">많이 찾은 검색어<span>'+(P==='day'?'이날 상위 3개':'날마다 상위 3개 합계')+'</span></div><div class="kw">'+kws.map(function(k){return '<span>'+esc(k[0])+'<em>'+f(k[1])+'</em></span>'}).join('')+'</div>';
+ h+='</div><a class="btn o" href="../" style="margin:4px 0 12px">장부 앱 열기</a><div class="lb" style="text-align:center;margin:4px 0 10px">유입은 매일 오전 11시에 AI가 스마트플레이스에서 가져와요 (어제까지)'+(S.inflow&&S.inflow.at?' · 마지막 '+esc(S.inflow.at):'')+'</div>';
  return h}
-function ifDraw(){var svg=$('ifc');if(!svg)return;var B=ifBuckets(),P=S.ifp||'day',W=svg.clientWidth||340,H=230,L=34,R=40,T=14,Bm=22,w=W-L-R,hh=H-T-Bm,n=B.length,bw=w/n,NS='http://www.w3.org/2000/svg',cs=getComputedStyle(document.documentElement);
- var gold=cs.getPropertyValue('--gold').trim(),green=cs.getPropertyValue('--green').trim(),line=cs.getPropertyValue('--line').trim();
+function ifDraw(){var svg=$('ifc');if(!svg||!ifRows().length)return;var C=ifCtx(),B=C.W,P=C.P,last=C.last,W=svg.clientWidth||340,H=230,L=34,R=40,T=14,Bm=22,w=W-L-R,hh=H-T-Bm,n=B.length,bw=w/n,cs=getComputedStyle(document.documentElement);
+ var gold=cs.getPropertyValue('--gold').trim(),line=cs.getPropertyValue('--line').trim();
  var nice=function(v){if(v<=0)return 1;var p=Math.pow(10,Math.floor(Math.log10(v))),x=v/p,st=[1,1.5,2,2.5,3,4,5,6,8,10];for(var k=0;k<st.length;k++)if(x<=st[k])return st[k]*p;return 10*p};
  var pvMax=nice(Math.max.apply(null,B.map(function(b){return b.pv}))*1.3),sMax=nice(Math.max.apply(null,B.map(function(b){return b.full?b.sales:0}))*1.08);
  var o='';[0,.5,1].forEach(function(fr){var y=T+hh-fr*hh;o+='<line x1="'+L+'" x2="'+(L+w)+'" y1="'+y+'" y2="'+y+'" stroke="'+line+'"/><text x="'+(L-5)+'" y="'+(y+3)+'" text-anchor="end">'+f(pvMax*fr)+'</text><text x="'+(L+w+5)+'" y="'+(y+3)+'">'+(fr?man(sMax*fr):'0')+'</text>'});
- var step=P==='day'?7:P==='week'?3:2;
- B.forEach(function(b,i){var bh=b.pv/pvMax*hh,x=L+i*bw+bw*.14,on=S.ifSel==null||S.ifSel===i;o+='<rect x="'+x+'" y="'+(T+hh-bh)+'" width="'+(bw*.72)+'" height="'+Math.max(0,bh)+'" rx="2" fill="'+gold+'" opacity="'+(on?(b.full?.75:.4):.18)+'"/>';if(i%step===0)o+='<text x="'+(L+i*bw+bw/2)+'" y="'+(H-6)+'" text-anchor="middle">'+b.lab+'</text>'});
- var seg=[],cur=[];B.forEach(function(b,i){if(b.full){cur.push([L+i*bw+bw/2,T+hh-b.sales/sMax*hh])}else if(cur.length){seg.push(cur);cur=[]}});if(cur.length)seg.push(cur);
- seg.forEach(function(sg){if(sg.length>1)o+='<path d="M'+sg.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}).join('L')+'" fill="none" stroke="#7ee0a0" stroke-width="2.4" stroke-dasharray="6 4"/>';sg.forEach(function(q){o+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(P==='day'?3:4)+'" fill="#7ee0a0" stroke="#121110" stroke-width="1.5"/>'})});
+ var step=P==='day'?5:P==='week'?3:1,selI=-1;B.forEach(function(b,i){if(b.s===C.b.s)selI=i});var gap=P==='day'?3:P==='week'?2:1;
+ B.forEach(function(b,i){var cx=L+i*bw+bw/2,on=b.s===C.b.s;if(b.s<=last){var bh=b.pv/pvMax*hh;o+='<rect x="'+(L+i*bw+bw*.14)+'" y="'+(T+hh-bh)+'" width="'+(bw*.72)+'" height="'+Math.max(0,bh)+'" rx="2" fill="'+gold+'" opacity="'+(on?1:(b.full?.42:.25))+'"/>'}
+  if(on)o+='<rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+hh+'" fill="'+gold+'" opacity=".08"/>';
+  if((i%step===0&&(P==='month'||Math.abs(i-selI)>=gap))||on)o+='<text x="'+cx+'" y="'+(H-6)+'" text-anchor="middle"'+(on?' style="fill:var(--text);font-weight:800"':'')+'>'+(P==='month'?Number(b.s.slice(5,7))+'월':md(b.s))+'</text>'});
+ var seg=[],cur=[];B.forEach(function(b,i){if(b.full){cur.push([L+i*bw+bw/2,T+hh-b.sales/sMax*hh,b.s===C.b.s])}else if(cur.length){seg.push(cur);cur=[]}});if(cur.length)seg.push(cur);
+ seg.forEach(function(sg){if(sg.length>1)o+='<path d="M'+sg.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}).join('L')+'" fill="none" stroke="#7ee0a0" stroke-width="2.4" stroke-dasharray="6 4"/>';sg.forEach(function(q){o+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(q[2]?5:3)+'" fill="#7ee0a0" stroke="#121110" stroke-width="1.5"/>'})});
  o+='<rect x="'+L+'" y="'+T+'" width="'+w+'" height="'+(hh+Bm)+'" fill="transparent" id="ifHit"/>';
  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=o;
- if(S.ifSel!=null&&B[S.ifSel]){var b=B[S.ifSel];$('ifTip').innerHTML='<b style="color:var(--text)">'+ifLabel(b)+'</b> · 유입 '+f(b.pv)+'회 · 총매출 '+(b.sales?man(b.sales)+'원':'장부 없음')+(b.sales&&b.pv?' · 1회당 '+f(b.sales/b.pv)+'원':'')+(b.sales&&!b.full?' (장부 일부)':'')}
- $('ifHit').onclick=function(e){var rc=svg.getBoundingClientRect(),i=Math.floor((e.clientX-rc.left-L*rc.width/W)/(bw*rc.width/W));if(i<0||i>=n)return;S.ifSel=S.ifSel===i?null:i;var y=window.scrollY;render();window.scrollTo(0,y)}}
-bind.inflow=function(){Array.prototype.forEach.call(document.querySelectorAll('#ifper button'),function(b){b.onclick=function(){S.ifp=b.dataset.v;S.ifSel=null;S.ifEnd=null;render()}});
- var rows=ifRows();if(!rows.length)return;var last=rows[rows.length-1][0],P=S.ifp||'day';
- var mv=function(k){var a=S.ifEnd||last,d=pd(a);if(P==='day')d.setDate(d.getDate()+35*k);else if(P==='week')d.setDate(d.getDate()+91*k);else d.setFullYear(d.getFullYear()+k);var nx=iso(d);if(nx>last)nx=last;if(nx<rows[0][0])nx=rows[0][0];S.ifEnd=nx;S.ifSel=null;render()};
- if($('ifPrev'))$('ifPrev').onclick=function(){mv(-1)};if($('ifNext'))$('ifNext').onclick=function(){mv(1)};if($('ifAll'))$('ifAll').onclick=function(){S.ifSel=null;var y=window.scrollY;render();window.scrollTo(0,y)};
+ $('ifHit').onclick=function(e){var rc=svg.getBoundingClientRect(),i=Math.floor((e.clientX-rc.left-L*rc.width/W)/(bw*rc.width/W));if(i<0||i>=n||B[i].s>last)return;S.ifCur=B[i].s<C.first?C.first:B[i].s;var y=window.scrollY;render();window.scrollTo(0,y)}}
+bind.inflow=function(){Array.prototype.forEach.call(document.querySelectorAll('#ifper button'),function(b){b.onclick=function(){S.ifp=b.dataset.v;render()}});
+ var rows=ifRows();if(!rows.length)return;var C=ifCtx();
+ var mv=function(k){var nx=ifShift(C.P,C.b.s,k);if(nx>C.last)nx=C.last;if(ifRange(C.P,nx).e<C.first)return;if(nx<C.first)nx=C.first;S.ifCur=nx;render()};
+ $('ifPrev').onclick=function(){if(C.b.s>C.first)mv(-1)};$('ifNext').onclick=function(){if(C.b.e<C.last)mv(1)};
  ifDraw()};
 function start(){$('loginV').classList.add('hide');$('appV').classList.remove('hide');try{var c=JSON.parse(localStorage.getItem('cache')||'null');if(c)setData(c)}catch(e){}load()}
 if(localStorage.getItem('tok'))start();else showLogin();
