@@ -8,7 +8,7 @@ window.HARU_TOKEN_KEY='haru2-token-sales';
 window.HARU_DRAFT_KEY='haru-shared-draft-sales';
 window.haruCall=async function(action,payload){
   let response;
-  try{response=await fetch(HARU_API_URL,{method:'POST',cache:'no-store',body:JSON.stringify({...(payload||{}),action,app:HARU_APP,token:localStorage.getItem(HARU_TOKEN_KEY)||''})})}
+  try{response=await fetch(HARU_API_URL,{method:'POST',cache:'no-store',body:JSON.stringify({...(payload||{}),action,app:HARU_APP,token:(function(){try{return localStorage.getItem(HARU_TOKEN_KEY)||window.__haruTok||''}catch(e){return window.__haruTok||''}})()})})}
   catch(e){throw Error('인터넷 연결을 확인해 주세요.')}
   let result;try{result=await response.json()}catch(e){throw Error('서버 응답을 읽지 못했습니다. 잠시 뒤 다시 시도해 주세요.')}
   if(result.code===401&&action!=='login'){try{localStorage.removeItem(HARU_TOKEN_KEY)}catch(e){}location.replace('login.html');throw Error('비밀번호를 다시 입력해 주세요.')}
