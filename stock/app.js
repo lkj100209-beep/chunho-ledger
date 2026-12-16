@@ -135,7 +135,7 @@ document.addEventListener('change',async e=>{const el=e.target.closest&&e.target
 
 // ---------- 기간 표시(년·월·일 모두) · 기간별 검색 ----------
 function syncRangeBox(){const p=$('period').value,box=$('rangeBox');if(!box)return;const day=p==='day';$('date').hidden=!day;$('date').style.display=day?'':'none';box.hidden=day;box.style.display=day?'none':'flex';if(p!=='range'){const r=calendarRange($('date').value||today(),p);$('dateFrom').value=r.start;$('dateTo').value=r.end}else{if(!$('dateFrom').value)$('dateFrom').value=today();if(!$('dateTo').value)$('dateTo').value=$('dateFrom').value}}
-$('dateFrom').addEventListener('change',()=>{const v=$('dateFrom').value;if(!validDate(v))return;if($('period').value==='range'){render();return}$('date').value=v;render()});
+$('dateFrom').addEventListener('change',()=>{const v=$('dateFrom').value;if(!validDate(v))return;if($('period').value!=='range'){const b=$('dateTo').value;$('period').value='range';$('dateTo').value=b}render()});
 $('dateTo').addEventListener('change',()=>{const v=$('dateTo').value;if(!validDate(v))return;if($('period').value!=='range'){const a=$('dateFrom').value;$('period').value='range';$('dateFrom').value=a}render()});
 // ---------- 발주 목록 ----------
 function renderOrderList(){const body=$('orderRows');if(!body)return;const n=orderNeeds(),watch=inventory.items.filter(hasMin).length;
