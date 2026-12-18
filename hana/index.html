@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하나축산 | 성내전통시장 투뿔한우 · 보성녹돈 전문점</title>
+<meta name="description" content="성내전통시장 입구 첫 번째 정육점, 하나축산. 한우 1++ 등급과 보성녹돈 전문. 원하시는 대로 절단·가공해 드립니다. 서울 강동구 천호대로162길 47 · 0507-1495-0138">
+<meta property="og:title" content="하나축산 | 성내전통시장 투뿔한우 · 보성녹돈">
+<meta property="og:description" content="신선함, 합리적인 가격, 친절함. 천호역에서 성내시장 들어오시면 첫 번째 정육점입니다.">
+<meta property="og:image" content="images/p27.jpg">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --red:#8e1b1b; --red-dark:#5e0f12; --gold:#c9a24a; --gold-soft:#f3e6c4;
+    --green:#2f7d3a; --ink:#1f1a17; --muted:#6b625c; --bg:#fbf8f3; --line:#e9e1d5;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;word-break:keep-all;padding-bottom:72px}
+  img{display:block;max-width:100%}
+  a{color:inherit;text-decoration:none}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+  /* 상단 메뉴 */
+  header.nav{position:sticky;top:0;z-index:50;background:rgba(94,15,18,.96);backdrop-filter:blur(6px);color:#fff}
+  header.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:58px}
+  .logo{font-weight:800;font-size:21px;letter-spacing:-.5px}
+  .logo span{color:var(--gold)}
+  .menu{display:flex;gap:22px;font-size:15px;font-weight:500}
+  .menu a{opacity:.9}.menu a:hover{opacity:1;color:var(--gold)}
+  @media (max-width:760px){.menu{display:none}}
+
+  /* 첫 화면 */
+  .hero{position:relative;min-height:88vh;display:flex;align-items:flex-end;color:#fff;overflow:hidden}
+  .hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.15) 0%,rgba(40,6,8,.55) 50%,rgba(40,6,8,.92) 100%)}
+  .hero .wrap{position:relative;z-index:1;padding-bottom:64px;width:100%}
+  .badge{display:inline-block;border:1px solid var(--gold);color:var(--gold);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600;margin-bottom:16px}
+  .hero h1{font-size:clamp(34px,7vw,60px);line-height:1.2;font-weight:800;letter-spacing:-1px}
+  .hero h1 em{font-style:normal;color:var(--gold)}
+  .hero p{margin-top:14px;font-size:clamp(16px,2.4vw,19px);opacity:.92;max-width:560px}
+  .cta{display:flex;gap:10px;margin-top:28px;flex-wrap:wrap}
+  .btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:12px;font-weight:700;font-size:16px}
+  .btn.gold{background:var(--gold);color:#2a1607}
+  .btn.line{border:1.5px solid rgba(255,255,255,.7);color:#fff}
+
+  /* 공통 섹션 */
+  section{padding:84px 0}
+  .eyebrow{color:var(--red);font-weight:700;font-size:14px;letter-spacing:2px}
+  h2{font-size:clamp(26px,4.5vw,36px);font-weight:800;letter-spacing:-.8px;margin:6px 0 14px;line-height:1.3}
+  .lead{color:var(--muted);font-size:17px;max-width:640px}
+
+  /* 소개 */
+  .about-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:44px;align-items:center}
+  .about-img{border-radius:20px;overflow:hidden;box-shadow:0 20px 40px -20px rgba(0,0,0,.35)}
+  .points{display:grid;gap:14px;margin-top:26px}
+  .point{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+  .point b{flex:none;width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-size:15px}
+  .point h3{font-size:17px}
+  .point p{color:var(--muted);font-size:15px}
+  @media (max-width:860px){.about-grid{grid-template-columns:1fr}}
+
+  /* 대표 상품 */
+  .products{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:36px}
+  .card{background:var(--bg);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+  .card img{aspect-ratio:4/3;object-fit:cover;width:100%}
+  .card .body{padding:18px}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:6px;background:var(--gold-soft);color:#7a5a12;margin-bottom:8px}
+  .tag.green{background:#e3f1e4;color:var(--green)}
+  .card h3{font-size:19px;margin-bottom:6px}
+  .card p{font-size:14.5px;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .chips span{font-size:13px;background:#fff;border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+  @media (max-width:980px){.cards{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:520px){.cards{grid-template-columns:1fr}}
+
+  /* 녹돈 띠 */
+  .band{background:linear-gradient(120deg,#1f4d27,#2f7d3a);color:#fff;border-radius:22px;display:grid;grid-template-columns:1fr 1fr;overflow:hidden;margin-top:56px}
+  .band .txt{padding:40px}
+  .band h3{font-size:26px;margin-bottom:10px}
+  .band p{opacity:.92}
+  .band img{width:100%;height:100%;object-fit:cover;min-height:260px}
+  @media (max-width:760px){.band{grid-template-columns:1fr}.band .txt{padding:28px}}
+
+  /* 가격표 */
+  .price-box{margin-top:32px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+  .price-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 24px;border-bottom:1px dashed var(--line)}
+  .price-row:last-child{border-bottom:0}
+  .price-row .n{font-weight:600}
+  .price-row .n small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+  .price-row .p{font-weight:800;color:var(--red);white-space:nowrap;font-size:18px}
+  .price-row .p.var{color:var(--muted);font-weight:600;font-size:15px}
+  .note{margin-top:14px;color:var(--muted);font-size:14px}
+
+  /* 사진 */
+  .gallery{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:200px;gap:10px;margin-top:32px}
+  .gallery img{width:100%;height:100%;object-fit:cover;border-radius:12px;cursor:zoom-in;transition:transform .25s}
+  .gallery img:hover{transform:scale(1.02)}
+  .gallery .big{grid-column:span 2;grid-row:span 2}
+  @media (max-width:760px){.gallery{grid-template-columns:repeat(2,1fr);grid-auto-rows:150px}}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:100;padding:20px}
+  .lightbox.on{display:flex}
+  .lightbox img{max-height:90vh;border-radius:10px}
+
+  /* 후기 */
+  .reviews{background:var(--red-dark);color:#fff}
+  .reviews .eyebrow{color:var(--gold)}
+  .reviews .lead{color:rgba(255,255,255,.75)}
+  .kw{display:grid;gap:12px;margin-top:32px;max-width:640px}
+  .kw div{display:grid;grid-template-columns:150px 1fr 44px;align-items:center;gap:12px;font-size:15px}
+  .kw .bar{height:10px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden}
+  .kw .bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
+  .kw b{text-align:right;color:var(--gold)}
+  .quotes{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:40px}
+  .quote{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:22px}
+  .quote p{font-size:17px}
+  .quote span{display:block;margin-top:10px;font-size:13px;color:rgba(255,255,255,.6)}
+  @media (max-width:860px){.quotes{grid-template-columns:1fr}.kw div{grid-template-columns:120px 1fr 40px}}
+
+  /* 매장 안내 */
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:32px}
+  .info-card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:28px}
+  .info-card h3{font-size:18px;margin-bottom:14px;color:var(--red)}
+  .hours{width:100%;border-collapse:collapse;font-size:16px}
+  .hours td{padding:8px 0;border-bottom:1px solid var(--line)}
+  .hours td:last-child{text-align:right;font-weight:600}
+  .hours tr.off td{color:var(--red)}
+  .info-list{list-style:none;display:grid;gap:12px;font-size:16px}
+  .info-list li{display:flex;gap:12px}
+  .info-list li b{flex:none;width:72px;color:var(--muted);font-weight:500}
+  .pay{display:flex;flex-wrap:wrap;gap:6px}
+  .pay span{font-size:13px;background:var(--bg);border:1px solid var(--line);padding:3px 9px;border-radius:999px}
+  .store-photo{border-radius:18px;overflow:hidden;margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .store-photo img{border-radius:14px;aspect-ratio:16/10;object-fit:cover;width:100%}
+  .info-btns{display:flex;gap:10px;margin-top:22px;flex-wrap:wrap}
+  .info-btns .btn{background:var(--red);color:#fff}
+  .info-btns .btn.ghost{background:#fff;color:var(--red);border:1.5px solid var(--red)}
+  @media (max-width:760px){.info-grid{grid-template-columns:1fr}}
+
+  footer{background:#1b1412;color:rgba(255,255,255,.6);font-size:13.5px;padding:36px 0 30px}
+  footer b{color:#fff}
+
+  /* 휴대폰 하단 고정 버튼 */
+  .bottom-bar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:1fr 1fr;background:#fff;border-top:1px solid var(--line);box-shadow:0 -6px 20px rgba(0,0,0,.08)}
+  .bottom-bar a{padding:16px 0;text-align:center;font-weight:800;font-size:17px}
+  .bottom-bar a.call{background:var(--red);color:#fff}
+  .bottom-bar a.map{color:var(--red)}
+  @media (min-width:761px){.bottom-bar{display:none}body{padding-bottom:0}}
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a class="logo" href="#top">하나<span>축산</span></a>
+    <nav class="menu">
+      <a href="#about">소개</a><a href="#products">상품</a><a href="#price">가격</a><a href="#gallery">사진</a><a href="#reviews">후기</a><a href="#visit">오시는 길</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero" id="top" style="padding:0">
+  <img src="images/p27.jpg" alt="하나축산 한우 1++ 등급 고기">
+  <div class="wrap">
+    <span class="badge">성내전통시장 · 투뿔한우 &amp; 보성녹돈 전문</span>
+    <h1>제대로 된 고기,<br><em>하나축산</em>입니다</h1>
+    <p>맛은 물론 신선함과 합리적인 가격, 그리고 늘 친절함으로 모시겠습니다. 천호역에서 성내시장 들어오시면 첫 번째 정육점입니다.</p>
+    <div class="cta">
+      <a class="btn gold" href="tel:050714950138">📞 전화 주문 0507-1495-0138</a>
+      <a class="btn line" href="https://m.place.naver.com/place/1498180660/location" target="_blank" rel="noopener">네이버 지도로 길찾기</a>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap about-grid">
+    <div>
+      <div class="eyebrow">ABOUT</div>
+      <h2>투뿔한우 · 보성녹돈<br>전문 매장</h2>
+      <p class="lead">다양한 상품은 물론, 없는 것도 만들어 드리는 하나축산. 원하시는 스펙으로 절단·가공해 드리며 수입 상품도 취급하고 있습니다.</p>
+      <div class="points">
+        <div class="point"><b>1</b><div><h3>한우 1++ 등급</h3><p>마블링이 살아 있는 투뿔 한우를 부위별로 골라 담으세요.</p></div></div>
+        <div class="point"><b>2</b><div><h3>원하는 대로 손질</h3><p>구이용, 국거리, 수육용까지 두께와 크기를 말씀만 하세요.</p></div></div>
+        <div class="point"><b>3</b><div><h3>예약 · 포장 가능</h3><p>명절 선물세트, LA갈비 양념 등은 미리 전화로 주문하시면 편합니다.</p></div></div>
+      </div>
+    </div>
+    <div class="about-img"><img src="images/p14.jpg" alt="성내전통시장 하나축산 간판"></div>
+  </div>
+</section>
+
+<section class="products" id="products">
+  <div class="wrap">
+    <div class="eyebrow">PRODUCTS</div>
+    <h2>하나축산 대표 상품</h2>
+    <p class="lead">구이부터 국거리, 양념육, 명절 선물까지 한 곳에서 준비하세요.</p>
+
+    <div class="cards">
+      <div class="card">
+        <img src="images/p0.jpg" alt="한우 1++ 등급 포장">
+        <div class="body">
+          <span class="tag">한우 1++</span>
+          <h3>투뿔 한우</h3>
+          <p>입에서 살살 녹는 마블링, 최상급 한우를 부위별로.</p>
+          <div class="chips"><span>꽃등심</span><span>채끝등심</span><span>살치살</span><span>치마살</span><span>갈비살</span><span>사태</span><span>양지</span><span>국거리</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <img src="images/p25.jpg" alt="보성녹돈">
+        <div class="body">
+          <span class="tag green">보성녹돈</span>
+          <h3>보성녹돈</h3>
+          <p>녹차와 강황을 먹여 키운 프리미엄 돼지고기.</p>
+          <div class="chips"><span>생삼겹살</span><span>생목살</span><span>벌집삼겹살</span><span>가브리살</span><span>앞다리살</span><span>안심</span><span>등갈비</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <img src="images/p24.jpg" alt="양념육 진열대">
+        <div class="body">
+          <span class="tag">양념육</span>
+          <h3>매장 양념육</h3>
+          <p>집에서 굽기만 하면 되는 하나축산표 양념 고기.</p>
+          <div class="chips"><span>돼지갈비</span><span>소불고기</span><span>고추장불고기</span><span>제육</span><span>양념 LA갈비</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <img src="images/p12.jpg" alt="명품 선물세트">
+        <div class="body">
+          <span class="tag">선물세트</span>
+          <h3>명절 · 고기 선물세트</h3>
+          <p>한우 투뿔 선물세트와 LA갈비 등 정성 담은 선물.</p>
+          <div class="chips"><span>한우 투뿔 세트</span><span>LA갈비</span><span>찜갈비</span><span>수입육</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="txt">
+        <span class="tag green" style="background:rgba(255,255,255,.15);color:#fff">PREMIUM PORK</span>
+        <h3>보성녹돈 전문점</h3>
+        <p>보성 녹차와 강황을 먹여 키운 돼지고기라 잡내가 적고 육질과 육즙이 뛰어납니다. 붉고 선명한 고기빛을 직접 매장에서 확인해 보세요.</p>
+      </div>
+      <img src="images/p28.jpg" alt="보성녹돈과 한우 1++ 인증 라벨">
+    </div>
+  </div>
+</section>
+
+<section id="price">
+  <div class="wrap">
+    <div class="eyebrow">PRICE</div>
+    <h2>대표 가격표</h2>
+    <p class="lead">네이버 플레이스에 올린 가격 기준입니다. 시세에 따라 달라질 수 있으니 전화로 확인해 주세요.</p>
+    <div class="price-box">
+      <div class="price-row"><div class="n">한우 투뿔 선물세트 1200</div><div class="p">200,000원</div></div>
+      <div class="price-row"><div class="n">한우 투뿔 선물세트 900</div><div class="p">150,000원</div></div>
+      <div class="price-row"><div class="n">한우 1++등급 꽃등심<small>100g당</small></div><div class="p">16,500원</div></div>
+      <div class="price-row"><div class="n">한우 1++등급 육사시미<small>200g</small></div><div class="p">13,000원</div></div>
+      <div class="price-row"><div class="n">한우 1++등급 육회<small>200g · 소스 포함</small></div><div class="p">13,000원</div></div>
+      <div class="price-row"><div class="n">보성녹돈 생목살<small>600g</small></div><div class="p var">시세 변동</div></div>
+      <div class="price-row"><div class="n">보성녹돈 생삼겹살<small>600g</small></div><div class="p var">시세 변동</div></div>
+    </div>
+    <p class="note">※ 그 밖의 부위와 양념육 가격은 매장 또는 전화로 문의해 주세요.</p>
+  </div>
+</section>
+
+<section id="gallery" style="padding-top:0">
+  <div class="wrap">
+    <div class="eyebrow">GALLERY</div>
+    <h2>오늘도 신선하게</h2>
+    <div class="gallery">
+      <img class="big" src="images/p13.jpg" alt="한우 1++ 포장">
+      <img src="images/p6.jpg" alt="한우 1++ 포장">
+      <img src="images/p23.jpg" alt="한우 꽃등심">
+      <img src="images/p18.jpg" alt="한우 불고기용">
+      <img src="images/p26.jpg" alt="한우 구이용">
+      <img src="images/p7.jpg" alt="한우 등심 포장">
+      <img src="images/p20.jpg" alt="진열된 한우 상품">
+      <img src="images/p1.jpg" alt="LA갈비 손질">
+      <img src="images/p19.jpg" alt="LA갈비 선물세트">
+    </div>
+  </div>
+</section>
+
+<section class="reviews" id="reviews">
+  <div class="wrap">
+    <div class="eyebrow">REVIEWS</div>
+    <h2>네이버 리뷰 348개가 말해 줍니다</h2>
+    <p class="lead">손님들이 가장 많이 고른 키워드 (네이버 플레이스 방문자 리뷰 기준)</p>
+    <div class="kw">
+      <div>“신선해요”<span class="bar"><i style="width:100%"></i></span><b>146</b></div>
+      <div>“친절해요”<span class="bar"><i style="width:62%"></i></span><b>90</b></div>
+      <div>“부위가 다양해요”<span class="bar"><i style="width:32%"></i></span><b>47</b></div>
+      <div>“원산지 표시가 명확해요”<span class="bar"><i style="width:28%"></i></span><b>41</b></div>
+      <div>“양이 많아요”<span class="bar"><i style="width:18%"></i></span><b>27</b></div>
+    </div>
+    <div class="quotes">
+      <div class="quote"><p>“제육 1근 샀는데 양념이 맛있고 괜찮네요.”</p><span>네이버 방문자 리뷰</span></div>
+      <div class="quote"><p>“벌집삼겹살은 하나축산이 맛있고 부들부들해요.”</p><span>네이버 블로그 후기</span></div>
+      <div class="quote"><p>“종종 고기 사러 갑니다. 다음에 또 갈게요!”</p><span>6번 방문한 단골 손님</span></div>
+    </div>
+  </div>
+</section>
+
+<section id="visit">
+  <div class="wrap">
+    <div class="eyebrow">VISIT</div>
+    <h2>오시는 길 · 영업시간</h2>
+    <p class="lead">천호역에서 성내시장으로 들어오시면 바로 보이는 첫 번째 정육점입니다.</p>
+    <div class="info-grid">
+      <div class="info-card">
+        <h3>영업시간</h3>
+        <table class="hours">
+          <tr><td>월요일 ~ 토요일</td><td>09:00 - 21:00</td></tr>
+          <tr class="off"><td>일요일</td><td>정기휴무</td></tr>
+        </table>
+        <p class="note">명절 등에는 영업시간이 달라질 수 있습니다.</p>
+      </div>
+      <div class="info-card">
+        <h3>매장 정보</h3>
+        <ul class="info-list">
+          <li><b>주소</b><span>서울 강동구 천호대로162길 47, 1층<br>(성내전통시장 안)</span></li>
+          <li><b>지하철</b><span>5호선 강동역 4번 출구에서 약 480m<br>천호역 방향 시장 입구 첫 번째 정육점</span></li>
+          <li><b>전화</b><span><a href="tel:050714950138" style="color:var(--red);font-weight:700">0507-1495-0138</a></span></li>
+          <li><b>서비스</b><span>예약 · 포장 가능 / 주차 불가</span></li>
+          <li><b>결제</b><span class="pay"><span>지역화폐(지류·카드·모바일)</span><span>제로페이</span></span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="store-photo">
+      <img src="images/p29.jpg" alt="하나축산 매장 내부">
+      <img src="images/p8.jpg" alt="한우 진열">
+    </div>
+    <div class="info-btns">
+      <a class="btn" href="tel:050714950138">📞 전화하기</a>
+      <a class="btn ghost" href="https://m.place.naver.com/place/1498180660/location" target="_blank" rel="noopener">📍 네이버 지도에서 보기</a>
+      <a class="btn ghost" href="https://m.place.naver.com/place/1498180660/review/visitor" target="_blank" rel="noopener">⭐ 리뷰 보러 가기</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <p><b>하나축산</b> · 성내전통시장 투뿔한우 &amp; 보성녹돈 전문점</p>
+    <p>서울 강동구 천호대로162길 47, 1층 · 0507-1495-0138</p>
+    <p>대표 전연수 · 사업자등록번호 501-92-56394</p>
+    <p style="margin-top:10px">© 하나축산</p>
+  </div>
+</footer>
+
+<div class="bottom-bar">
+  <a class="map" href="https://m.place.naver.com/place/1498180660/location" target="_blank" rel="noopener">📍 길찾기</a>
+  <a class="call" href="tel:050714950138">📞 전화 주문</a>
+</div>
+
+<div class="lightbox" id="lb"><img alt=""></div>
+<script>
+  const lb=document.getElementById('lb'), lbImg=lb.querySelector('img');
+  document.querySelectorAll('.gallery img').forEach(i=>i.addEventListener('click',()=>{lbImg.src=i.src;lb.classList.add('on')}));
+  lb.addEventListener('click',()=>lb.classList.remove('on'));
+</script>
+</body>
+</html>
