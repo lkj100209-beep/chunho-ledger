@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>하나축산 HANA BUTCHER | 성내전통시장 투뿔한우 · 보성녹돈 전문</title>
+<meta name="description" content="성내전통시장 입구 첫 번째 정육점, 하나축산. 한우 1++ 등급과 보성녹돈 전문. 원하시는 대로 절단·가공, 명절 선물세트, LA갈비. 서울 강동구 천호대로162길 47 · 0507-1495-0138">
+<meta name="theme-color" content="#0d0b0a">
+<meta property="og:title" content="하나축산 | 성내전통시장 투뿔한우 · 보성녹돈 전문">
+<meta property="og:description" content="한 점의 차이를 아는 정육점. 천호역에서 성내시장 들어오시면 첫 번째 정육점입니다.">
+<meta property="og:image" content="https://lkj100209-beep.github.io/chunho-ledger/hana/images/ai_hero_steak.jpg">
+<meta property="og:url" content="https://lkj100209-beep.github.io/chunho-ledger/hana/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap">
+<style>
+:root{
+  --black:#0d0b0a; --char:#161210; --char2:#1f1916; --wine:#6d1418; --red:#9c1f24;
+  --gold:#c9a24a; --gold2:#e6c97f; --cream:#f4ede1; --paper:#faf6ef; --ink:#221c18; --muted:#8b8179;
+  --green:#2f6b3a; --line:rgba(201,162,74,.22);
+  --serif:"Noto Serif KR",serif; --en:"Cormorant Garamond",serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:var(--black);color:var(--cream);line-height:1.7;word-break:keep-all;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+img,video{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{width:min(1200px,100% - 40px);margin:0 auto}
+.en{font-family:var(--en);font-style:italic;letter-spacing:.5px}
+.serif{font-family:var(--serif)}
+::selection{background:var(--gold);color:var(--black)}
+
+/* 로딩 */
+#loader{position:fixed;inset:0;background:var(--black);z-index:999;display:grid;place-items:center;transition:opacity .9s ease,visibility .9s}
+#loader.done{opacity:0;visibility:hidden}
+#loader .mark{text-align:center}
+#loader .mark b{display:block;font-family:var(--serif);font-size:44px;font-weight:900;letter-spacing:6px;color:var(--cream);opacity:0;animation:fadeUp 1s .1s forwards}
+#loader .mark span{display:block;font-family:var(--en);font-style:italic;color:var(--gold);letter-spacing:6px;font-size:16px;opacity:0;animation:fadeUp 1s .4s forwards}
+#loader .mark i{display:block;height:1px;background:var(--gold);width:0;margin:16px auto 0;animation:line 1.2s .5s forwards}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes line{to{width:160px}}
+
+/* 상단 메뉴 */
+.nav{position:fixed;top:0;left:0;right:0;z-index:80;transition:background .4s,backdrop-filter .4s,border-color .4s;border-bottom:1px solid transparent}
+.nav.solid{background:rgba(13,11,10,.86);backdrop-filter:blur(14px);border-color:var(--line)}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:76px}
+.brand{display:flex;flex-direction:column;line-height:1.1}
+.brand b{font-family:var(--serif);font-size:23px;font-weight:900;letter-spacing:3px}
+.brand span{font-family:var(--en);font-style:italic;font-size:12.5px;color:var(--gold);letter-spacing:4px}
+.menu{display:flex;gap:30px;font-size:14.5px;letter-spacing:.5px}
+.menu a{opacity:.82;position:relative;padding:4px 0}
+.menu a::after{content:"";position:absolute;left:0;bottom:-2px;height:1px;width:0;background:var(--gold);transition:width .3s}
+.menu a:hover{opacity:1}.menu a:hover::after{width:100%}
+.nav-call{border:1px solid var(--gold);color:var(--gold);padding:9px 18px;border-radius:99px;font-size:14px;font-weight:600;transition:.3s}
+.nav-call:hover{background:var(--gold);color:var(--black)}
+.burger{display:none;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:none;color:var(--cream);font-size:18px}
+@media (max-width:980px){.menu,.nav-call{display:none}.burger{display:grid;place-items:center}}
+.drawer{position:fixed;inset:0;background:rgba(13,11,10,.97);z-index:90;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:22px;font-family:var(--serif);font-size:24px;opacity:0;visibility:hidden;transition:.35s}
+.drawer.on{opacity:1;visibility:visible}
+.drawer .x{position:absolute;top:20px;right:20px;background:none;border:1px solid var(--line);color:var(--cream);width:44px;height:44px;border-radius:50%;font-size:20px}
+
+/* 첫 화면 영상 */
+.hero{position:relative;height:100svh;min-height:620px;overflow:hidden;display:flex;align-items:center}
+.hero video,.hero .poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::before{content:"";position:absolute;inset:0;z-index:1;background:
+  radial-gradient(ellipse at 70% 40%,transparent 0%,rgba(13,11,10,.35) 55%,rgba(13,11,10,.85) 100%),
+  linear-gradient(90deg,rgba(13,11,10,.88) 0%,rgba(13,11,10,.45) 45%,rgba(13,11,10,.1) 100%),
+  linear-gradient(0deg,var(--black) 0%,transparent 30%)}
+.hero .wrap{position:relative;z-index:2}
+.kicker{display:inline-flex;align-items:center;gap:12px;color:var(--gold);font-size:13.5px;letter-spacing:4px;font-weight:600}
+.kicker::before{content:"";width:42px;height:1px;background:var(--gold)}
+.hero h1{font-family:var(--serif);font-weight:900;font-size:clamp(44px,8.4vw,112px);line-height:1.08;letter-spacing:-2px;margin:22px 0 26px}
+.hero h1 .g{background:linear-gradient(100deg,var(--gold2),var(--gold) 50%,#a37b2c);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p.sub{font-size:clamp(16px,1.8vw,20px);max-width:540px;color:rgba(244,237,225,.85)}
+.hero .cta{display:flex;gap:12px;margin-top:38px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:16px 28px;border-radius:99px;font-weight:700;font-size:15.5px;letter-spacing:.3px;transition:.3s}
+.btn-gold{background:linear-gradient(100deg,var(--gold2),var(--gold));color:#1a1206;box-shadow:0 10px 30px -10px rgba(201,162,74,.6)}
+.btn-gold:hover{transform:translateY(-2px);box-shadow:0 16px 36px -10px rgba(201,162,74,.75)}
+.btn-ghost{border:1px solid rgba(244,237,225,.45);color:var(--cream)}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.scroll-cue{position:absolute;bottom:34px;left:50%;transform:translateX(-50%);z-index:2;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:11px;letter-spacing:4px;color:rgba(244,237,225,.6)}
+.scroll-cue i{width:1px;height:54px;background:linear-gradient(var(--gold),transparent);animation:cue 2.2s infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.hero-side{position:absolute;right:32px;top:50%;transform:translateY(-50%) rotate(90deg);transform-origin:right center;z-index:2;font-family:var(--en);font-style:italic;letter-spacing:6px;color:rgba(244,237,225,.45);font-size:14px;white-space:nowrap}
+@media (max-width:760px){.hero-side{display:none}}
+
+/* 숫자 띠 */
+.stats{position:relative;z-index:3;margin-top:-70px}
+.stats .grid{display:grid;grid-template-columns:repeat(4,1fr);background:rgba(22,18,16,.9);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.stat{padding:30px 26px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:0}
+.stat b{display:block;font-family:var(--serif);font-size:clamp(28px,3.4vw,42px);font-weight:700;color:var(--gold2);line-height:1.1}
+.stat span{font-size:14px;color:rgba(244,237,225,.65)}
+@media (max-width:760px){.stats .grid{grid-template-columns:1fr 1fr}.stat:nth-child(2){border-right:0}.stat:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+
+/* 흐르는 글자 */
+.marquee{overflow:hidden;border-block:1px solid var(--line);padding:22px 0;margin-top:90px;background:var(--char)}
+.marquee .track{display:flex;gap:56px;width:max-content;animation:mq 38s linear infinite;font-family:var(--serif);font-size:clamp(20px,2.4vw,30px);color:rgba(244,237,225,.85)}
+.marquee .track span{display:flex;align-items:center;gap:56px;white-space:nowrap}
+.marquee .track span::after{content:"✦";color:var(--gold);font-size:.6em}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* 공통 */
+section{position:relative}
+.pad{padding:clamp(90px,12vw,150px) 0}
+.eyebrow{font-family:var(--en);font-style:italic;color:var(--gold);font-size:18px;letter-spacing:3px}
+.h2{font-family:var(--serif);font-weight:700;font-size:clamp(32px,4.6vw,58px);line-height:1.22;letter-spacing:-1px;margin:10px 0 22px}
+.lead{font-size:clamp(16px,1.5vw,18.5px);color:rgba(244,237,225,.72);max-width:620px}
+.center{text-align:center}.center .lead{margin:0 auto}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity 1s cubic-bezier(.2,.7,.2,1),transform 1s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.d1{transition-delay:.12s}.d2{transition-delay:.24s}.d3{transition-delay:.36s}
+.light{background:var(--paper);color:var(--ink)}
+.light .lead{color:#5e544c}
+.light .eyebrow{color:#9a7526}
+
+/* 약속 */
+.promise{display:grid;grid-template-columns:1fr 1fr;gap:clamp(40px,6vw,90px);align-items:center}
+.promise .media{position:relative;border-radius:26px;overflow:hidden;aspect-ratio:4/5}
+.promise .media img{width:100%;height:115%;object-fit:cover;will-change:transform}
+.promise .media .cap{position:absolute;left:22px;bottom:22px;background:rgba(13,11,10,.7);backdrop-filter:blur(8px);padding:12px 18px;border-radius:12px;font-size:13.5px;border:1px solid var(--line)}
+.vals{display:grid;gap:2px;margin-top:38px;border-top:1px solid var(--line)}
+.val{display:grid;grid-template-columns:64px 1fr;gap:18px;padding:24px 0;border-bottom:1px solid var(--line)}
+.val .no{font-family:var(--en);font-size:34px;color:var(--gold);line-height:1}
+.val h3{font-family:var(--serif);font-size:21px;margin-bottom:4px}
+.val p{color:rgba(244,237,225,.68);font-size:15.5px}
+@media (max-width:900px){.promise{grid-template-columns:1fr}.promise .media{aspect-ratio:4/3}}
+
+/* 한우 1++ */
+.hanwoo{overflow:hidden}
+.hanwoo .bg{position:absolute;inset:-10% 0;background:url(images/ai_cattle.jpg) center/cover;opacity:.32;will-change:transform}
+.hanwoo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--black),rgba(13,11,10,.55) 30%,rgba(13,11,10,.7) 70%,var(--black))}
+.hanwoo .wrap{position:relative;z-index:1}
+.grade-wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;margin-top:56px;align-items:start}
+.panel{background:rgba(22,18,16,.78);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:24px;padding:clamp(26px,3vw,40px)}
+.panel h3{font-family:var(--serif);font-size:22px;margin-bottom:6px}
+.panel .sm{font-size:13.5px;color:var(--muted)}
+.grades{display:flex;gap:8px;margin:26px 0 8px;align-items:flex-end;height:170px}
+.grades div{flex:1;border-radius:10px 10px 4px 4px;background:rgba(244,237,225,.08);display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:10px 4px;font-weight:700;font-size:15px;transition:height 1.2s cubic-bezier(.2,.7,.2,1);height:20px}
+.grades div small{font-weight:400;font-size:11px;color:var(--muted)}
+.grades div.top{background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1206}
+.grades div.top small{color:#4a3510}
+.marb{display:grid;grid-template-columns:repeat(9,1fr);gap:5px;margin-top:26px}
+.marb div{aspect-ratio:1;border-radius:8px;position:relative;background:#7a1219;overflow:hidden;display:grid;place-items:end center;font-size:12px;padding-bottom:3px;color:rgba(255,255,255,.85)}
+.marb div::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,240,230,.95) 1px,transparent 1.6px);background-size:var(--s) var(--s);opacity:var(--o)}
+.marb div span{position:relative}
+.marb div.hl{outline:2px solid var(--gold);outline-offset:2px}
+.marb-label{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:10px}
+.marb-label b{color:var(--gold2)}
+.facts{display:grid;gap:14px}
+.fact{display:flex;gap:16px;align-items:flex-start;padding:20px 22px;border:1px solid var(--line);border-radius:18px;background:rgba(13,11,10,.55)}
+.fact i{flex:none;font-style:normal;width:42px;height:42px;border-radius:50%;border:1px solid var(--gold);color:var(--gold);display:grid;place-items:center;font-family:var(--en);font-size:20px}
+.fact h4{font-family:var(--serif);font-size:18px}
+.fact p{font-size:14.5px;color:rgba(244,237,225,.7)}
+.src{font-size:12px;color:var(--muted);margin-top:16px}
+@media (max-width:900px){.grade-wrap{grid-template-columns:1fr}}
+
+/* 부위 가이드 */
+.tabs{display:inline-flex;background:#ece4d6;border-radius:99px;padding:5px;margin:34px 0 34px}
+.tabs button{border:0;background:none;padding:12px 26px;border-radius:99px;font-family:inherit;font-weight:700;font-size:15px;color:#6b5f55;cursor:pointer;transition:.3s}
+.tabs button.on{background:var(--ink);color:var(--cream)}
+.cuts{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.cuts.hide{display:none}
+.cut{background:#fff;border:1px solid #ece4d6;border-radius:20px;padding:24px 22px;transition:.35s;position:relative;overflow:hidden}
+.cut:hover{transform:translateY(-4px);box-shadow:0 24px 40px -24px rgba(60,30,10,.35);border-color:#d9c08a}
+.cut .tg{font-size:11.5px;font-weight:700;letter-spacing:1px;color:#9a7526}
+.cut h3{font-family:var(--serif);font-size:22px;margin:4px 0 8px;color:var(--ink)}
+.cut p{font-size:14.5px;color:#5e544c}
+.cut .use{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.cut .use span{font-size:12.5px;padding:3px 10px;border-radius:99px;background:#f6efe2;color:#6b4f1d}
+.cut.pork .tg{color:var(--green)}.cut.pork .use span{background:#e9f2ea;color:var(--green)}
+@media (max-width:1000px){.cuts{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:520px){.cuts{grid-template-columns:1fr}}
+
+/* 보성녹돈 */
+.nokdon{min-height:100vh;display:flex;align-items:center;overflow:hidden}
+.nokdon .bg{position:absolute;inset:-12% 0;background:url(images/ai_tea_field.jpg) center/cover;will-change:transform}
+.nokdon::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,22,12,.92) 0%,rgba(8,22,12,.7) 45%,rgba(8,22,12,.15) 100%)}
+.nokdon .wrap{position:relative;z-index:1}
+.nokdon .eyebrow{color:#a9d39a}
+.nokdon .h2 em{font-style:normal;color:#b6e0a3}
+.nk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:44px;max-width:860px}
+.nk{border:1px solid rgba(182,224,163,.3);border-radius:18px;padding:22px 18px;background:rgba(8,22,12,.5);backdrop-filter:blur(6px)}
+.nk b{display:block;font-family:var(--serif);font-size:28px;color:#cdebbd;line-height:1.2}
+.nk span{font-size:13.5px;color:rgba(244,237,225,.75)}
+@media (max-width:760px){.nk-grid{grid-template-columns:1fr 1fr}}
+
+/* 상품 */
+.prods{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:56px}
+.prod{position:relative;border-radius:24px;overflow:hidden;min-height:420px;display:flex;align-items:flex-end;isolation:isolate}
+.prod img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2;transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.prod:hover img{transform:scale(1.06)}
+.prod::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgba(13,11,10,.95) 0%,rgba(13,11,10,.35) 55%,transparent 100%)}
+.prod .in{padding:30px}
+.prod .tg{display:inline-block;font-size:12px;font-weight:700;letter-spacing:1.5px;color:var(--gold);border:1px solid var(--line);padding:4px 11px;border-radius:99px;margin-bottom:12px}
+.prod h3{font-family:var(--serif);font-size:clamp(24px,2.4vw,32px);line-height:1.25}
+.prod p{color:rgba(244,237,225,.75);font-size:15px;margin-top:6px;max-width:440px}
+.prod .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.prod .chips span{font-size:12.5px;border:1px solid rgba(244,237,225,.25);padding:3px 10px;border-radius:99px}
+.s7{grid-column:span 7}.s5{grid-column:span 5}.s4{grid-column:span 4}.s8{grid-column:span 8}
+@media (max-width:900px){.prods>*{grid-column:span 12!important}.prod{min-height:360px}}
+
+/* 가격 */
+.price-wrap{display:grid;grid-template-columns:1fr 1.2fr;gap:56px;align-items:center}
+.menu-board{background:var(--char);border:1px solid var(--line);border-radius:26px;padding:clamp(24px,3vw,44px);position:relative}
+.menu-board::before{content:"";position:absolute;inset:10px;border:1px solid rgba(201,162,74,.12);border-radius:20px;pointer-events:none}
+.mrow{display:flex;align-items:baseline;gap:12px;padding:16px 0;border-bottom:1px dashed rgba(201,162,74,.2)}
+.mrow:last-child{border-bottom:0}
+.mrow .n{font-family:var(--serif);font-size:17.5px}
+.mrow .n small{display:block;font-family:Pretendard,sans-serif;font-size:12.5px;color:var(--muted)}
+.mrow .dots{flex:1;border-bottom:1px dotted rgba(244,237,225,.2);transform:translateY(-5px)}
+.mrow .p{font-family:var(--serif);font-weight:700;color:var(--gold2);font-size:19px;white-space:nowrap}
+.mrow .p.v{color:var(--muted);font-size:15px;font-weight:400}
+@media (max-width:900px){.price-wrap{grid-template-columns:1fr}}
+
+/* 선물세트 */
+.gift-hero{position:relative;border-radius:30px;overflow:hidden;min-height:520px;display:flex;align-items:center}
+.gift-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gift-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,11,10,.94) 0%,rgba(13,11,10,.6) 50%,rgba(13,11,10,.05) 100%)}
+.gift-hero .in{position:relative;z-index:1;padding:clamp(30px,5vw,70px);max-width:640px}
+.sets{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:22px}
+.set{background:var(--char);border:1px solid var(--line);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;transition:.35s}
+.set:hover{border-color:var(--gold);transform:translateY(-4px)}
+.set img{aspect-ratio:16/11;object-fit:cover;width:100%}
+.set .b{padding:24px}
+.set .rank{font-family:var(--en);font-style:italic;color:var(--gold);font-size:15px}
+.set h3{font-family:var(--serif);font-size:22px;margin:4px 0 8px}
+.set p{font-size:14.5px;color:rgba(244,237,225,.7)}
+.set .pr{margin-top:14px;font-family:var(--serif);color:var(--gold2);font-size:18px;font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:56px;border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.step{padding:28px 24px;border-right:1px solid var(--line);background:rgba(22,18,16,.6)}
+.step:last-child{border-right:0}
+.step b{font-family:var(--en);font-size:40px;color:var(--gold);line-height:1;display:block;margin-bottom:10px}
+.step h4{font-family:var(--serif);font-size:18px}
+.step p{font-size:14px;color:rgba(244,237,225,.65)}
+@media (max-width:900px){.sets{grid-template-columns:1fr}.steps{grid-template-columns:1fr 1fr}.step:nth-child(2){border-right:0}.step:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+
+/* 사진 */
+.masonry{columns:4 260px;column-gap:14px;margin-top:50px}
+.masonry figure{break-inside:avoid;margin-bottom:14px;border-radius:16px;overflow:hidden;cursor:zoom-in;position:relative}
+.masonry img{width:100%;transition:transform .8s,filter .5s;filter:saturate(1.02)}
+.masonry figure:hover img{transform:scale(1.04)}
+.lightbox{position:fixed;inset:0;background:rgba(0,0,0,.94);display:none;align-items:center;justify-content:center;z-index:120;padding:20px}
+.lightbox.on{display:flex}
+.lightbox img{max-height:90vh;border-radius:12px}
+.lightbox .x{position:absolute;top:18px;right:18px;width:46px;height:46px;border-radius:50%;background:none;border:1px solid rgba(255,255,255,.3);color:#fff;font-size:20px}
+
+/* 맛있게 */
+.tips{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:56px}
+.tip{background:#fff;border-radius:24px;overflow:hidden;border:1px solid #ece4d6;display:flex;flex-direction:column}
+.tip img{aspect-ratio:16/10;object-fit:cover;width:100%}
+.tip .b{padding:26px}
+.tip .tg{font-size:12px;font-weight:700;letter-spacing:1.5px;color:#9a7526}
+.tip h3{font-family:var(--serif);font-size:22px;color:var(--ink);margin:4px 0 12px}
+.tip ol{padding-left:18px;color:#5e544c;font-size:14.8px;display:grid;gap:6px}
+.store-tip{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.st{background:#f3ebdd;border-radius:20px;padding:24px}
+.st b{font-family:var(--serif);font-size:19px;color:var(--ink);display:block;margin-bottom:6px}
+.st p{font-size:14.5px;color:#5e544c}
+@media (max-width:900px){.tips,.store-tip{grid-template-columns:1fr}}
+
+/* 후기 */
+.rev-grid{display:grid;grid-template-columns:1fr 1.1fr;gap:60px;align-items:center;margin-top:20px}
+.kw{display:grid;gap:18px}
+.kw .row{display:grid;grid-template-columns:170px 1fr 52px;gap:14px;align-items:center;font-size:15.5px}
+.kw .bar{height:8px;background:rgba(244,237,225,.08);border-radius:99px;overflow:hidden}
+.kw .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:99px;transition:width 1.6s cubic-bezier(.2,.7,.2,1)}
+.kw .row b{text-align:right;font-family:var(--serif);color:var(--gold2)}
+.quote-stage{position:relative;min-height:270px}
+.q{position:absolute;inset:0;opacity:0;transform:translateY(16px);transition:.8s;pointer-events:none}
+.q.on{opacity:1;transform:none;pointer-events:auto}
+.q .mk{font-family:var(--en);font-size:110px;line-height:.6;color:var(--gold);opacity:.5}
+.q p{font-family:var(--serif);font-size:clamp(22px,2.6vw,32px);line-height:1.5;margin-top:16px}
+.q span{display:block;margin-top:18px;color:var(--muted);font-size:14px}
+.dots{display:flex;gap:8px;margin-top:10px}
+.dots button{width:28px;height:3px;border:0;background:rgba(244,237,225,.2);cursor:pointer;border-radius:2px;transition:.3s}
+.dots button.on{background:var(--gold);width:46px}
+@media (max-width:900px){.rev-grid{grid-template-columns:1fr}.kw .row{grid-template-columns:130px 1fr 44px;font-size:14.5px}}
+
+/* 오시는 길 */
+.visit-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;margin-top:50px}
+.map{border-radius:26px;overflow:hidden;border:1px solid var(--line);min-height:460px;background:var(--char)}
+.map iframe{width:100%;height:100%;min-height:460px;border:0;filter:grayscale(.6) invert(.92) hue-rotate(180deg) contrast(.9)}
+.vinfo{display:grid;gap:16px}
+.vcard{background:var(--char);border:1px solid var(--line);border-radius:22px;padding:26px 28px}
+.vcard h3{font-family:var(--serif);color:var(--gold);font-size:18px;margin-bottom:12px}
+.hrs{width:100%;border-collapse:collapse;font-size:15.5px}
+.hrs td{padding:9px 0;border-bottom:1px solid rgba(201,162,74,.14)}
+.hrs td:last-child{text-align:right;font-family:var(--serif);font-weight:600}
+.hrs tr.off td{color:#e07a74}
+.hrs tr.today td{color:var(--gold2)}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;margin-bottom:10px;padding:5px 12px;border-radius:99px;border:1px solid var(--line)}
+.live i{width:8px;height:8px;border-radius:50%;background:#777}
+.live.open i{background:#5fd07a;box-shadow:0 0 0 4px rgba(95,208,122,.2)}
+.ilist{list-style:none;display:grid;gap:12px;font-size:15px}
+.ilist li{display:grid;grid-template-columns:70px 1fr;gap:10px}
+.ilist li b{color:var(--muted);font-weight:500}
+.vbtns{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+@media (max-width:900px){.visit-grid{grid-template-columns:1fr}.map,.map iframe{min-height:340px}}
+
+/* 자주 묻는 질문 */
+.faq{max-width:860px;margin:50px auto 0}
+.faq details{border-bottom:1px solid #e2d7c4}
+.faq summary{list-style:none;cursor:pointer;padding:24px 4px;font-family:var(--serif);font-size:19px;color:var(--ink);display:flex;justify-content:space-between;gap:16px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";font-family:var(--en);font-size:30px;line-height:1;color:#9a7526;transition:.3s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding:0 4px 24px;color:#5e544c;font-size:15.5px}
+
+/* 마지막 */
+.final{min-height:80vh;display:flex;align-items:center;overflow:hidden;text-align:center}
+.final .bg{position:absolute;inset:-12% 0;background:url(images/ai_grill.jpg) center/cover;will-change:transform}
+.final::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(13,11,10,.55),rgba(13,11,10,.92))}
+.final .wrap{position:relative;z-index:1}
+.final .h2{font-size:clamp(36px,6vw,78px)}
+.final .cta{justify-content:center;display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+
+footer{background:#080706;border-top:1px solid var(--line);padding:60px 0 110px;color:rgba(244,237,225,.55);font-size:13.5px}
+footer .top{display:flex;justify-content:space-between;gap:30px;flex-wrap:wrap;margin-bottom:30px}
+footer .brand b{color:var(--cream)}
+footer p{line-height:1.9}
+@media (min-width:761px){footer{padding-bottom:60px}}
+
+/* 휴대폰 아래 버튼 */
+.mbar{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:85;display:grid;grid-template-columns:1fr 1.4fr;gap:8px;transform:translateY(140%);transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.mbar.show{transform:none}
+.mbar a{padding:15px 0;text-align:center;font-weight:800;font-size:16px;border-radius:16px;backdrop-filter:blur(12px)}
+.mbar .m{background:rgba(22,18,16,.88);border:1px solid var(--line);color:var(--cream)}
+.mbar .c{background:linear-gradient(100deg,var(--gold2),var(--gold));color:#1a1206}
+@media (min-width:761px){.mbar{display:none}}
+.ai-note{font-size:11.5px;color:rgba(244,237,225,.4)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<div id="loader"><div class="mark"><b>하나축산</b><span>HANA BUTCHER</span><i></i></div></div>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top"><b>하나축산</b><span>HANA BUTCHER</span></a>
+    <nav class="menu">
+      <a href="#promise">약속</a><a href="#hanwoo">한우 1++</a><a href="#cuts">부위 안내</a><a href="#nokdon">보성녹돈</a><a href="#gift">선물세트</a><a href="#reviews">후기</a><a href="#visit">오시는 길</a>
+    </nav>
+    <a class="nav-call" href="tel:050714950138">전화 주문 0507-1495-0138</a>
+    <button class="burger" id="burger" aria-label="메뉴 열기">☰</button>
+  </div>
+</header>
+<div class="drawer" id="drawer">
+  <button class="x" id="drawerX" aria-label="메뉴 닫기">✕</button>
+  <a href="#promise">약속</a><a href="#hanwoo">한우 1++</a><a href="#cuts">부위 안내</a><a href="#nokdon">보성녹돈</a><a href="#gift">선물세트</a><a href="#tips">맛있게 먹는 법</a><a href="#reviews">후기</a><a href="#visit">오시는 길</a>
+  <a class="btn btn-gold" href="tel:050714950138" style="font-family:Pretendard,sans-serif;font-size:16px;margin-top:10px">전화 주문하기</a>
+</div>
+
+<!-- 첫 화면 -->
+<section class="hero" id="top">
+  <img class="poster" src="images/ai_hero_steak.jpg" alt="">
+  <video id="heroVideo" autoplay muted loop playsinline preload="auto" poster="images/ai_hero_steak.jpg">
+    <source src="hero.mp4" type="video/mp4">
+  </video>
+  <div class="wrap">
+    <div class="kicker reveal">성내전통시장 · 투뿔한우 &amp; 보성녹돈</div>
+    <h1 class="reveal d1">한 점의 차이,<br><span class="g">하나축산</span></h1>
+    <p class="sub reveal d2">맛은 물론 신선함과 합리적인 가격, 그리고 늘 친절함으로. 원하시는 두께와 크기로, 없는 것도 만들어 드리는 동네 정육점입니다.</p>
+    <div class="cta reveal d3">
+      <a class="btn btn-gold" href="tel:050714950138">전화로 주문하기</a>
+      <a class="btn btn-ghost" href="#gift">명절 선물세트 보기</a>
+    </div>
+  </div>
+  <div class="hero-side">PREMIUM HANWOO · BOSEONG GREEN TEA PORK</div>
+  <div class="scroll-cue">SCROLL<i></i></div>
+</section>
+
+<div class="stats">
+  <div class="wrap">
+    <div class="grid reveal">
+      <div class="stat"><b><span class="count" data-to="348">0</span>+</b><span>네이버 방문자·블로그 리뷰</span></div>
+      <div class="stat"><b><span class="count" data-to="146">0</span>명</b><span>"신선해요"를 고른 손님</span></div>
+      <div class="stat"><b>1<sup style="font-size:.55em">++</sup></b><span>한우 최고 등급 취급</span></div>
+      <div class="stat"><b>09–21<small style="font-size:.5em">시</small></b><span>월~토 영업 · 일요일 휴무</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="marquee" aria-hidden="true">
+  <div class="track">
+    <span>한우 1++ 투뿔</span><span>보성녹돈</span><span>원하는 두께로 맞춤 절단</span><span>명절 선물세트</span><span>LA갈비 · 찜갈비</span><span>양념육</span><span>예약 · 포장</span><span>수입육 취급</span>
+    <span>한우 1++ 투뿔</span><span>보성녹돈</span><span>원하는 두께로 맞춤 절단</span><span>명절 선물세트</span><span>LA갈비 · 찜갈비</span><span>양념육</span><span>예약 · 포장</span><span>수입육 취급</span>
+  </div>
+</div>
+
+<!-- 약속 -->
+<section class="pad" id="promise">
+  <div class="wrap promise">
+    <div class="media reveal"><img class="par" data-speed="0.08" src="images/ai_butcher.jpg" alt="고기를 손질하는 정육 장인의 손"><div class="cap">손님이 원하시는 스펙 그대로</div></div>
+    <div>
+      <div class="eyebrow reveal">Our Promise</div>
+      <h2 class="h2 reveal d1">좋은 고기는<br>손끝에서 완성됩니다</h2>
+      <p class="lead reveal d2">하나축산은 투뿔 한우와 보성녹돈 전문 매장입니다. 구이용, 국거리, 수육용, 선물용까지. 손님이 말씀하시는 그대로 썰고 다듬어 드립니다.</p>
+      <div class="vals">
+        <div class="val reveal"><span class="no">01</span><div><h3>신선함</h3><p>네이버 리뷰에서 가장 많이 받은 말이 "신선해요"입니다. 146명의 손님이 직접 골라 주셨습니다.</p></div></div>
+        <div class="val reveal d1"><span class="no">02</span><div><h3>합리적인 가격</h3><p>최상급 고기를 부담 없이. 시장 정육점이라 가능한 가격으로 모십니다.</p></div></div>
+        <div class="val reveal d2"><span class="no">03</span><div><h3>친절함과 맞춤 손질</h3><p>다양한 상품은 물론, 없는 것도 만들어 드립니다. 수입 상품도 함께 취급합니다.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 한우 1++ -->
+<section class="pad hanwoo" id="hanwoo">
+  <div class="bg par" data-speed="0.12"></div>
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow reveal">Hanwoo 1++</div>
+      <h2 class="h2 reveal d1">투뿔, 한우의 가장 높은 이름</h2>
+      <p class="lead reveal d2">한우는 고기의 품질에 따라 다섯 단계로 등급을 받습니다. 그중 맨 위가 1<sup>++</sup>, 흔히 말하는 '투뿔'입니다. 하나축산 선물세트에는 투뿔 중에서도 마블링 9번으로만 구성한 세트가 있습니다.</p>
+    </div>
+    <div class="grade-wrap">
+      <div class="panel reveal">
+        <h3>소고기 육질 등급 5단계</h3>
+        <p class="sm">근내지방도(마블링), 고기색, 지방색, 조직감을 각각 평가해 가장 낮은 항목을 최종 등급으로 정합니다.</p>
+        <div class="grades" id="grades">
+          <div class="top" data-h="100">1++<small>투뿔</small></div>
+          <div data-h="78">1+<small>원뿔</small></div>
+          <div data-h="58">1<small></small></div>
+          <div data-h="40">2<small></small></div>
+          <div data-h="24">3<small></small></div>
+        </div>
+        <div class="marb" id="marb"></div>
+        <div class="marb-label"><span>마블링 1번</span><b>7 · 8 · 9번 = 1++ 등급</b><span>9번</span></div>
+        <p class="src">기준: 농림축산식품부 쇠고기 등급 기준(2019년 12월 개정). 1<sup>++</sup> 등급은 근내지방도 7·8·9번, 지방 함량 15.6% 이상.</p>
+      </div>
+      <div class="facts">
+        <div class="fact reveal"><i>1</i><div><h4>마블링이 만드는 부드러움</h4><p>살코기 사이사이에 고르게 퍼진 지방이 구울 때 녹아 들며 육즙과 고소함을 더합니다.</p></div></div>
+        <div class="fact reveal d1"><i>2</i><div><h4>투뿔 9번 선물세트</h4><p>하나축산 명절 선물세트는 투뿔 9번 한우로만 꽃등심·치마살·꽃살을 구성합니다. (매장 블로그 소개)</p></div></div>
+        <div class="fact reveal d2"><i>3</i><div><h4>꽃등심 100g 16,500원</h4><p>한우 1<sup>++</sup> 꽃등심을 100g 단위로. 육사시미·육회(200g, 소스 포함)도 13,000원입니다.</p></div></div>
+        <div class="fact reveal d3"><i>4</i><div><h4>원산지 표시 명확</h4><p>"원산지 표시가 명확해요" 리뷰 키워드를 41명이 골랐습니다. 믿고 고르실 수 있습니다.</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 부위 안내 -->
+<section class="pad light" id="cuts">
+  <div class="wrap">
+    <div class="eyebrow reveal">Cut Guide</div>
+    <h2 class="h2 reveal d1">어떤 부위를 살까?<br>요리별 부위 안내</h2>
+    <p class="lead reveal d2">하나축산에서 만날 수 있는 부위와 어울리는 요리입니다. 고민되시면 매장에서 "오늘 뭐 해 먹을 거예요"라고만 말씀하세요.</p>
+    <div class="tabs reveal"><button class="on" data-t="beef">한우 · 소고기</button><button data-t="pork">보성녹돈 · 돼지고기</button></div>
+    <div class="cuts" id="beef">
+      <div class="cut"><span class="tg">BEST</span><h3>꽃등심</h3><p>마블링이 꽃처럼 핀 등심. 한우 구이의 대표 부위입니다.</p><div class="use"><span>구이</span><span>스테이크</span></div></div>
+      <div class="cut"><span class="tg">PREMIUM</span><h3>채끝등심</h3><p>살코기와 지방의 균형이 좋은 '한우의 끝판왕'.</p><div class="use"><span>스테이크</span><span>구이</span></div></div>
+      <div class="cut"><span class="tg">SPECIAL</span><h3>살치살</h3><p>마블링이 진하고 부드러운 특수 부위.</p><div class="use"><span>구이</span></div></div>
+      <div class="cut"><span class="tg">SPECIAL</span><h3>치마살</h3><p>결이 살아 있고 씹을수록 고소한 부위.</p><div class="use"><span>구이</span><span>선물세트</span></div></div>
+      <div class="cut"><span class="tg">TENDER</span><h3>안심</h3><p>가장 부드러운 살코기. 담백함을 좋아하시는 분께.</p><div class="use"><span>스테이크</span><span>장조림</span></div></div>
+      <div class="cut"><span class="tg">GRILL</span><h3>갈비살 · 부채살 · 제비추리</h3><p>쫄깃한 식감의 구이용 부위. 선물세트 구성으로도 인기입니다.</p><div class="use"><span>구이</span><span>선물세트</span></div></div>
+      <div class="cut"><span class="tg">SOUP</span><h3>양지 · 사태</h3><p>오래 끓일수록 깊은 맛이 우러나는 부위.</p><div class="use"><span>국</span><span>장조림</span><span>수육</span></div></div>
+      <div class="cut"><span class="tg">RAW</span><h3>육회 · 육사시미</h3><p>신선한 1<sup>++</sup> 한우로 바로 썰어 드립니다. 육회 소스 포함.</p><div class="use"><span>육회</span><span>육사시미</span></div></div>
+    </div>
+    <div class="cuts hide" id="pork">
+      <div class="cut pork"><span class="tg">BEST</span><h3>생삼겹살</h3><p>보성녹돈 생삼겹살. 집에서 굽는 삼겹살의 정석입니다.</p><div class="use"><span>구이</span><span>찌개용</span></div></div>
+      <div class="cut pork"><span class="tg">FAVORITE</span><h3>벌집삼겹살</h3><p>칼집을 내 빨리 익고 부드러운 삼겹살. "부들부들하다"는 후기가 있습니다.</p><div class="use"><span>구이</span></div></div>
+      <div class="cut pork"><span class="tg">LEAN</span><h3>생목살</h3><p>살코기와 지방이 고르게 섞인 담백한 구이용.</p><div class="use"><span>구이</span><span>수육</span></div></div>
+      <div class="cut pork"><span class="tg">SPECIAL</span><h3>가브리살</h3><p>한 마리에서 조금밖에 안 나오는 쫄깃한 특수 부위.</p><div class="use"><span>구이</span></div></div>
+      <div class="cut pork"><span class="tg">DAILY</span><h3>앞다리살</h3><p>제육볶음, 수육, 찌개까지 두루 쓰는 실속 부위.</p><div class="use"><span>제육</span><span>수육</span><span>찌개</span></div></div>
+      <div class="cut pork"><span class="tg">TENDER</span><h3>안심</h3><p>기름기가 적고 연한 부위.</p><div class="use"><span>돈가스</span><span>장조림</span></div></div>
+      <div class="cut pork"><span class="tg">PARTY</span><h3>등갈비</h3><p>뼈에 붙은 살이 맛있는 부위. 손님 상차림에 좋습니다.</p><div class="use"><span>찜</span><span>바비큐</span></div></div>
+      <div class="cut pork"><span class="tg">READY</span><h3>양념육</h3><p>돼지갈비, 고추장불고기, 제육. "양념이 맛있다"는 후기가 많습니다.</p><div class="use"><span>바로 굽기</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 보성녹돈 -->
+<section class="pad nokdon" id="nokdon">
+  <div class="bg par" data-speed="0.14"></div>
+  <div class="wrap">
+    <div class="eyebrow reveal">Boseong Green Tea Pork</div>
+    <h2 class="h2 reveal d1">녹차밭의 고장 보성에서 온<br><em>보성녹돈</em></h2>
+    <p class="lead reveal d2" style="color:rgba(244,237,225,.82)">보성녹돈은 녹차로 유명한 전남 보성의 이름을 딴 돼지고기 브랜드입니다. 녹차를 넣은 사료를 먹여 키워, 돼지 특유의 잡내가 적고 육질이 쫄깃한 것이 특징입니다. 하나축산은 보성녹돈 전문점입니다.</p>
+    <div class="nk-grid">
+      <div class="nk reveal"><b>1997</b><span>녹차 발효사료 개발</span></div>
+      <div class="nk reveal d1"><b>2009</b><span>전라남도 대표 광역브랜드 선정</span></div>
+      <div class="nk reveal d2"><b>50~60일</b><span>출하 전 녹차 사료를 먹여 키움</span></div>
+      <div class="nk reveal d3"><b>녹차+강황</b><span>매장 포장 라벨 표기</span></div>
+    </div>
+    <p class="src reveal" style="color:rgba(244,237,225,.55)">자료: 위키백과 '보성녹돈', 한국관광공사 소개 자료, 매장 상품 라벨</p>
+  </div>
+</section>
+
+<!-- 대표 상품 -->
+<section class="pad" id="products">
+  <div class="wrap">
+    <div class="eyebrow reveal">Signature</div>
+    <h2 class="h2 reveal d1">하나축산 대표 상품</h2>
+    <div class="prods">
+      <a class="prod s7 reveal" href="#price"><img src="images/p0.jpg" alt="한우 1++ 포장 상품"><div class="in"><span class="tg">HANWOO 1++</span><h3>투뿔 한우</h3><p>꽃등심, 채끝, 살치살, 치마살, 갈비살, 사태, 양지, 국거리까지 부위별로.</p><div class="chips"><span>구이</span><span>스테이크</span><span>국거리</span><span>육회</span></div></div></a>
+      <a class="prod s5 reveal d1" href="#nokdon"><img src="images/b1690_0.jpg" alt="보성녹돈 생삼겹살"><div class="in"><span class="tg">BOSEONG NOKDON</span><h3>보성녹돈</h3><p>생삼겹살, 벌집삼겹살, 목살, 가브리살, 등갈비.</p></div></a>
+      <a class="prod s5 reveal" href="#gift"><img src="images/b0060_0.jpg" alt="LA갈비"><div class="in"><span class="tg">LA GALBI</span><h3>LA갈비 · 찜갈비</h3><p>마블링 좋은 CAB 등급 LA갈비. 미리 주문하시면 양념 LA갈비로 만들어 드립니다(양념비 별도).</p></div></a>
+      <a class="prod s7 reveal d1" href="#cuts"><img src="images/p24.jpg" alt="양념육 진열대"><div class="in"><span class="tg">MARINATED</span><h3>매장 양념육</h3><p>돼지갈비, 소불고기, 고추장불고기, 제육. "제육 1근 샀는데 양념이 맛있네요"라는 후기가 있습니다.</p></div></a>
+    </div>
+  </div>
+</section>
+
+<!-- 가격표 -->
+<section class="pad" id="price" style="padding-top:0">
+  <div class="wrap price-wrap">
+    <div>
+      <div class="eyebrow reveal">Price</div>
+      <h2 class="h2 reveal d1">대표 가격표</h2>
+      <p class="lead reveal d2">네이버 플레이스에 올라온 가격 기준입니다. 고기 시세에 따라 달라질 수 있으니 방문 전 전화로 확인해 주세요.</p>
+      <div class="cta reveal d3" style="margin-top:28px;display:flex;gap:10px;flex-wrap:wrap"><a class="btn btn-gold" href="tel:050714950138">오늘 시세 물어보기</a></div>
+    </div>
+    <div class="menu-board reveal">
+      <div class="mrow"><span class="n">한우 투뿔 선물세트 1200</span><span class="dots"></span><span class="p">200,000원</span></div>
+      <div class="mrow"><span class="n">한우 투뿔 선물세트 900</span><span class="dots"></span><span class="p">150,000원</span></div>
+      <div class="mrow"><span class="n">한우 1<sup>++</sup> 꽃등심<small>100g당</small></span><span class="dots"></span><span class="p">16,500원</span></div>
+      <div class="mrow"><span class="n">한우 1<sup>++</sup> 육사시미<small>200g</small></span><span class="dots"></span><span class="p">13,000원</span></div>
+      <div class="mrow"><span class="n">한우 1<sup>++</sup> 육회<small>200g · 소스 포함</small></span><span class="dots"></span><span class="p">13,000원</span></div>
+      <div class="mrow"><span class="n">보성녹돈 생목살<small>600g</small></span><span class="dots"></span><span class="p v">시세 변동</span></div>
+      <div class="mrow"><span class="n">보성녹돈 생삼겹살<small>600g</small></span><span class="dots"></span><span class="p v">시세 변동</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 선물세트 -->
+<section class="pad" id="gift" style="padding-top:0">
+  <div class="wrap">
+    <div class="gift-hero reveal">
+      <img src="images/ai_gift.jpg" alt="보자기로 감싼 한우 선물세트">
+      <div class="in">
+        <div class="eyebrow">Premium Gift</div>
+        <h2 class="h2">마음을 전하는<br>한우 선물세트</h2>
+        <p class="lead">명절마다 다시 찾아 주시는 고객님이 많습니다. 예산과 받으실 분에 맞춰 부위를 골라 드리고, 두툼하게 썰어 넉넉히 담아 드립니다.</p>
+        <div style="margin-top:26px"><a class="btn btn-gold" href="tel:050714950138">선물세트 상담하기</a></div>
+      </div>
+    </div>
+    <div class="sets">
+      <div class="set reveal"><img src="images/b7124_0.jpg" alt="투뿔 9번 한우 선물세트"><div class="b"><span class="rank">No. 9 Premium</span><h3>투뿔 9번 프리미엄 세트</h3><p>마블링 9번 투뿔 한우로만 꽃등심, 치마살, 꽃살을 구성합니다. 구성은 원하시는 대로 바꿀 수 있습니다.</p><div class="pr">150,000원 / 200,000원</div></div></div>
+      <div class="set reveal d1"><img src="images/b7124_1.jpg" alt="실속 한우 세트"><div class="b"><span class="rank">Best Value</span><h3>실속 한우 세트</h3><p>등심과 안심에 갈비살, 부채살, 제비추리 중 2가지를 골라 담는 요즘 가장 인기 있는 구성입니다.</p><div class="pr">전화 상담</div></div></div>
+      <div class="set reveal d2"><img src="images/b6956_0.jpg" alt="맞춤 한우 선물세트"><div class="b"><span class="rank">Custom</span><h3>맞춤 구성 세트</h3><p>예: 등심, 살치살, 치마살, 채끝으로 짠 35만원 세트. 예산에 맞춰 부위와 양을 맞춰 드립니다.</p><div class="pr">예산 맞춤</div></div></div>
+    </div>
+    <div class="steps">
+      <div class="step reveal"><b>01</b><h4>전화 주문</h4><p>0507-1495-0138로 날짜, 예산, 받으실 분을 알려 주세요.</p></div>
+      <div class="step reveal d1"><b>02</b><h4>구성 상담</h4><p>부위와 양을 함께 정합니다. LA갈비 양념도 가능합니다.</p></div>
+      <div class="step reveal d2"><b>03</b><h4>손질 · 포장</h4><p>당일 두툼하게 썰어 정성껏 담아 드립니다.</p></div>
+      <div class="step reveal d3"><b>04</b><h4>매장 수령</h4><p>약속한 시간에 매장에서 찾아가시면 됩니다.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 사진 -->
+<section class="pad" id="gallery" style="padding-top:0">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow reveal">Gallery</div>
+      <h2 class="h2 reveal d1">오늘 들어온 고기</h2>
+      <p class="lead reveal d2">하나축산 매장에서 직접 찍은 사진입니다.</p>
+    </div>
+    <div class="masonry" id="masonry">
+      <figure><img loading="lazy" src="images/p13.jpg" alt="한우 1++ 포장"></figure>
+      <figure><img loading="lazy" src="images/b0060_0.jpg" alt="LA갈비"></figure>
+      <figure><img loading="lazy" src="images/p14.jpg" alt="하나축산 간판"></figure>
+      <figure><img loading="lazy" src="images/p23.jpg" alt="한우 꽃등심"></figure>
+      <figure><img loading="lazy" src="images/b1690_1.jpg" alt="보성녹돈 삼겹살"></figure>
+      <figure><img loading="lazy" src="images/p6.jpg" alt="한우 1++"></figure>
+      <figure><img loading="lazy" src="images/p29.jpg" alt="매장 내부"></figure>
+      <figure><img loading="lazy" src="images/p25.jpg" alt="보성녹돈"></figure>
+      <figure><img loading="lazy" src="images/p18.jpg" alt="한우 불고기용"></figure>
+      <figure><img loading="lazy" src="images/b5762_1.jpg" alt="LA갈비 손질"></figure>
+      <figure><img loading="lazy" src="images/p26.jpg" alt="한우 구이용"></figure>
+      <figure><img loading="lazy" src="images/p19.jpg" alt="LA갈비 선물세트"></figure>
+      <figure><img loading="lazy" src="images/p28.jpg" alt="보성녹돈·한우 라벨"></figure>
+      <figure><img loading="lazy" src="images/p20.jpg" alt="진열된 한우"></figure>
+      <figure><img loading="lazy" src="images/p12.jpg" alt="명품 선물세트"></figure>
+      <figure><img loading="lazy" src="images/p7.jpg" alt="한우 등심"></figure>
+    </div>
+  </div>
+</section>
+
+<!-- 맛있게 먹는 법 -->
+<section class="pad light" id="tips">
+  <div class="wrap">
+    <div class="eyebrow reveal">How to Enjoy</div>
+    <h2 class="h2 reveal d1">집에서 더 맛있게</h2>
+    <p class="lead reveal d2">좋은 고기를 사 오셨다면, 굽는 법과 보관법만 알아도 맛이 확 달라집니다.</p>
+    <div class="tips">
+      <div class="tip reveal"><img src="images/ai_grill.jpg" alt="숯불에 굽는 한우"><div class="b"><span class="tg">HANWOO GRILL</span><h3>한우 구이</h3><ol><li>굽기 20~30분 전 냉장고에서 꺼내 둡니다.</li><li>팬이나 불판을 연기가 날 만큼 충분히 달굽니다.</li><li>자주 뒤집지 말고, 겉면에 육즙이 올라오면 한 번 뒤집습니다.</li><li>소금은 굽기 직전이나 구운 뒤에 살짝.</li></ol></div></div>
+      <div class="tip reveal d1"><img src="images/ai_samgyeopsal.jpg" alt="삼겹살 구이 상차림"><div class="b"><span class="tg">NOKDON BBQ</span><h3>보성녹돈 삼겹살</h3><ol><li>달군 팬에 중불로 굽습니다.</li><li>기름이 나오면 키친타월로 닦아 가며 구워야 바삭합니다.</li><li>겉이 노릇해지면 가위로 자르고 속까지 익힙니다.</li><li>김치, 마늘은 나온 기름에 함께 구우면 별미입니다.</li></ol></div></div>
+      <div class="tip reveal d2"><img src="images/ai_yukhoe.jpg" alt="한우 육회"><div class="b"><span class="tg">YUKHOE</span><h3>한우 육회</h3><ol><li>사 오신 날 바로 드시는 것이 가장 좋습니다.</li><li>함께 드린 소스에 무쳐 접시에 담습니다.</li><li>채 썬 배, 노른자, 잣이나 깨를 올립니다.</li><li>먹기 직전까지 냉장 보관해 주세요.</li></ol></div></div>
+    </div>
+    <div class="store-tip">
+      <div class="st reveal"><b>냉장 보관</b><p>0~4℃에서 보관하고, 생고기는 2~3일 안에 드시는 것이 좋습니다.</p></div>
+      <div class="st reveal d1"><b>냉동 보관</b><p>한 번 먹을 양씩 나눠 랩으로 꼭 싸고 지퍼백에 넣어 공기를 빼 주세요.</p></div>
+      <div class="st reveal d2"><b>해동</b><p>전날 냉장실로 옮겨 천천히 녹이면 육즙이 덜 빠집니다. 다시 얼리지 마세요.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 후기 -->
+<section class="pad" id="reviews">
+  <div class="wrap">
+    <div class="eyebrow reveal">Reviews</div>
+    <h2 class="h2 reveal d1">손님들이 먼저 알아봤습니다</h2>
+    <p class="lead reveal d2">네이버 플레이스 리뷰 348개 중, 손님들이 가장 많이 고른 키워드입니다.</p>
+    <div class="rev-grid">
+      <div class="kw" id="kw">
+        <div class="row reveal">"신선해요"<span class="bar"><i data-w="100"></i></span><b>146</b></div>
+        <div class="row reveal">"친절해요"<span class="bar"><i data-w="62"></i></span><b>90</b></div>
+        <div class="row reveal">"부위가 다양해요"<span class="bar"><i data-w="32"></i></span><b>47</b></div>
+        <div class="row reveal">"원산지 표시가 명확해요"<span class="bar"><i data-w="28"></i></span><b>41</b></div>
+        <div class="row reveal">"양이 많아요"<span class="bar"><i data-w="18"></i></span><b>27</b></div>
+      </div>
+      <div class="reveal">
+        <div class="quote-stage" id="quotes">
+          <div class="q on"><div class="mk">“</div><p>제육 1근 샀는데 양념이 맛있고 괜찮네요.</p><span>네이버 방문자 리뷰</span></div>
+          <div class="q"><div class="mk">“</div><p>벌집삼겹살은 하나축산이 맛있어요. 부들부들합니다.</p><span>네이버 블로그 후기</span></div>
+          <div class="q"><div class="mk">“</div><p>나의 단백질 섭취원. 신선하고, 부위도 다양하고, 매장도 깨끗해요.</p><span>네이버 방문자 리뷰</span></div>
+          <div class="q"><div class="mk">“</div><p>종종 고기 사러 갑니다. 다음에 또 갈게요!</p><span>6번 방문한 단골 손님</span></div>
+          <div class="q"><div class="mk">“</div><p>친절하고 좋아요.</p><span>8번 방문한 단골 손님</span></div>
+        </div>
+        <div class="dots" id="qdots"></div>
+        <a class="btn btn-ghost" style="margin-top:30px" href="https://m.place.naver.com/place/1498180660/review/visitor" target="_blank" rel="noopener">네이버 리뷰 전체 보기</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 오시는 길 -->
+<section class="pad" id="visit" style="padding-top:0">
+  <div class="wrap">
+    <div class="eyebrow reveal">Visit</div>
+    <h2 class="h2 reveal d1">성내시장 입구,<br>첫 번째 정육점</h2>
+    <p class="lead reveal d2">천호역에서 성내전통시장으로 들어오시면 바로 보입니다. 5호선 강동역 4번 출구에서도 걸어서 오실 수 있습니다.</p>
+    <div class="visit-grid">
+      <div class="map reveal"><iframe loading="lazy" title="하나축산 위치 지도" src="https://maps.google.com/maps?q=%EC%84%9C%EC%9A%B8%20%EA%B0%95%EB%8F%99%EA%B5%AC%20%EC%B2%9C%ED%98%B8%EB%8C%80%EB%A1%9C162%EA%B8%B8%2047&z=17&output=embed"></iframe></div>
+      <div class="vinfo">
+        <div class="vcard reveal">
+          <h3>영업시간</h3>
+          <div class="live" id="live"><i></i><span>영업 상태 확인 중</span></div>
+          <table class="hrs" id="hrs">
+            <tr data-d="1"><td>월요일</td><td>09:00 – 21:00</td></tr>
+            <tr data-d="2"><td>화요일</td><td>09:00 – 21:00</td></tr>
+            <tr data-d="3"><td>수요일</td><td>09:00 – 21:00</td></tr>
+            <tr data-d="4"><td>목요일</td><td>09:00 – 21:00</td></tr>
+            <tr data-d="5"><td>금요일</td><td>09:00 – 21:00</td></tr>
+            <tr data-d="6"><td>토요일</td><td>09:00 – 21:00</td></tr>
+            <tr data-d="0" class="off"><td>일요일</td><td>정기휴무</td></tr>
+          </table>
+        </div>
+        <div class="vcard reveal d1">
+          <h3>매장 정보</h3>
+          <ul class="ilist">
+            <li><b>주소</b><span>서울 강동구 천호대로162길 47, 1층 (성내전통시장)</span></li>
+            <li><b>지하철</b><span>5호선 강동역 4번 출구에서 약 480m</span></li>
+            <li><b>전화</b><span><a href="tel:050714950138" style="color:var(--gold2);font-weight:700">0507-1495-0138</a></span></li>
+            <li><b>서비스</b><span>예약 · 포장 가능 / 매장 주차 불가</span></li>
+            <li><b>결제</b><span>지역화폐(지류·카드·모바일), 제로페이</span></li>
+          </ul>
+          <div class="vbtns">
+            <a class="btn btn-gold" href="https://m.place.naver.com/place/1498180660/location" target="_blank" rel="noopener">네이버 지도 길찾기</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 자주 묻는 질문 -->
+<section class="pad light" id="faq">
+  <div class="wrap">
+    <div class="center">
+      <div class="eyebrow reveal">FAQ</div>
+      <h2 class="h2 reveal d1">자주 묻는 질문</h2>
+    </div>
+    <div class="faq">
+      <details class="reveal"><summary>원하는 두께나 크기로 잘라 주시나요?</summary><p>네. 원하시는 스펙으로 절단·가공해 드립니다. 구이용, 국거리, 수육용 등 요리를 말씀해 주시면 알맞게 손질해 드립니다.</p></details>
+      <details class="reveal"><summary>미리 전화로 주문하고 찾으러 갈 수 있나요?</summary><p>네, 예약과 포장이 가능합니다. 0507-1495-0138로 전화 주시면 준비해 두겠습니다. 명절 선물세트는 미리 주문해 주시면 좋습니다.</p></details>
+      <details class="reveal"><summary>LA갈비에 양념도 해 주시나요?</summary><p>네. 미리 주문하시면 소정의 양념비를 받고 양념 LA갈비로 만들어 드립니다.</p></details>
+      <details class="reveal"><summary>수입 고기도 있나요?</summary><p>네, 수입 상품도 취급합니다. LA갈비는 CAB 등급 상품이 들어옵니다. 그날 있는 상품은 전화로 확인해 주세요.</p></details>
+      <details class="reveal"><summary>주차가 되나요?</summary><p>매장 전용 주차는 어렵습니다. 대중교통(5호선 강동역·천호역) 이용을 권해 드립니다.</p></details>
+      <details class="reveal"><summary>어떤 결제 수단을 쓸 수 있나요?</summary><p>지역화폐(지류형·카드형·모바일형)와 제로페이를 쓰실 수 있습니다. 그 밖의 결제 수단은 매장에 문의해 주세요.</p></details>
+      <details class="reveal"><summary>일요일에도 문을 여나요?</summary><p>매주 일요일은 정기휴무입니다. 월요일부터 토요일까지 오전 9시부터 오후 9시까지 영업합니다. 명절 기간에는 달라질 수 있습니다.</p></details>
+    </div>
+  </div>
+</section>
+
+<!-- 마지막 -->
+<section class="pad final">
+  <div class="bg par" data-speed="0.12"></div>
+  <div class="wrap">
+    <div class="eyebrow reveal">Tonight's Table</div>
+    <h2 class="h2 reveal d1">오늘 저녁,<br>제대로 된 고기 한 점</h2>
+    <p class="lead reveal d2" style="margin:0 auto">전화 한 통이면 원하시는 대로 준비해 두겠습니다.</p>
+    <div class="cta reveal d3"><a class="btn btn-gold" href="tel:050714950138">0507-1495-0138 전화하기</a><a class="btn btn-ghost" href="https://m.place.naver.com/place/1498180660/location" target="_blank" rel="noopener">길찾기</a></div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="top">
+      <a class="brand" href="#top"><b>하나축산</b><span>HANA BUTCHER</span></a>
+      <div>
+        <p>성내전통시장 투뿔한우 · 보성녹돈 전문점</p>
+        <p>서울 강동구 천호대로162길 47, 1층 · <a href="tel:050714950138">0507-1495-0138</a></p>
+        <p>대표 전연수 · 사업자등록번호 501-92-56394</p>
+      </div>
+    </div>
+    <p class="ai-note">※ 첫 화면 영상과 일부 연출 사진(스테이크, 손질, 녹차밭, 요리, 선물 보자기)은 AI로 만든 이미지입니다. 상품 사진은 하나축산 매장에서 직접 찍은 사진입니다.</p>
+    <p style="margin-top:10px">© 하나축산. All rights reserved.</p>
+  </div>
+</footer>
+
+<div class="mbar" id="mbar">
+  <a class="m" href="https://m.place.naver.com/place/1498180660/location" target="_blank" rel="noopener">길찾기</a>
+  <a class="c" href="tel:050714950138">전화 주문</a>
+</div>
+
+<div class="lightbox" id="lb"><button class="x" aria-label="닫기">✕</button><img alt=""></div>
+
+<script>
+// 로딩 화면
+window.addEventListener('load',()=>setTimeout(()=>document.getElementById('loader').classList.add('done'),700));
+setTimeout(()=>document.getElementById('loader').classList.add('done'),3500);
+
+// 메뉴
+const nav=document.getElementById('nav'), mbar=document.getElementById('mbar');
+const drawer=document.getElementById('drawer');
+document.getElementById('burger').onclick=()=>drawer.classList.add('on');
+document.getElementById('drawerX').onclick=()=>drawer.classList.remove('on');
+drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>drawer.classList.remove('on')));
+
+// 스크롤 효과
+const pars=[...document.querySelectorAll('.par')];
+function onScroll(){
+  const y=scrollY;
+  nav.classList.toggle('solid',y>60);
+  mbar.classList.toggle('show',y>innerHeight*0.6);
+  for(const el of pars){const r=el.parentElement.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) continue; const sp=+el.dataset.speed||.1; el.style.transform=`translate3d(0,${(r.top+r.height/2-innerHeight/2)*-sp}px,0)`;}
+}
+addEventListener('scroll',onScroll,{passive:true}); onScroll();
+
+// 나타나기
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}}),{threshold:.15,rootMargin:'0px 0px -40px 0px'});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// 숫자 올라가기
+const cio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,to=+el.dataset.to,t0=performance.now();(function f(t){const p=Math.min(1,(t-t0)/1600);el.textContent=Math.round(to*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(f)})(t0);cio.unobserve(el);}),{threshold:.5});
+document.querySelectorAll('.count').forEach(el=>cio.observe(el));
+
+// 등급 막대 · 마블링 칸
+const marb=document.getElementById('marb');
+for(let i=1;i<=9;i++){const d=document.createElement('div');d.style.setProperty('--s',(12-i)+'px');d.style.setProperty('--o',(0.08+i*0.1).toFixed(2));if(i>=7)d.className='hl';d.innerHTML='<span>'+i+'</span>';marb.appendChild(d);}
+const gio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.querySelectorAll('div').forEach(d=>d.style.height=d.dataset.h+'%');gio.unobserve(e.target);}),{threshold:.4});
+gio.observe(document.getElementById('grades'));
+
+// 후기 막대
+const kio=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;e.target.querySelectorAll('i[data-w]').forEach(i=>i.style.width=i.dataset.w+'%');kio.unobserve(e.target);}),{threshold:.3});
+kio.observe(document.getElementById('kw'));
+
+// 후기 넘기기
+const qs=[...document.querySelectorAll('.q')], qd=document.getElementById('qdots'); let qi=0, qt;
+qs.forEach((q,i)=>{const b=document.createElement('button');b.setAttribute('aria-label',(i+1)+'번 후기');b.onclick=()=>{show(i);restart()};qd.appendChild(b)});
+function show(i){qs[qi].classList.remove('on');qd.children[qi].classList.remove('on');qi=i;qs[qi].classList.add('on');qd.children[qi].classList.add('on');}
+function restart(){clearInterval(qt);qt=setInterval(()=>show((qi+1)%qs.length),4500);}
+show(0);restart();
+
+// 부위 탭
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.getElementById('beef').classList.toggle('hide',b.dataset.t!=='beef');document.getElementById('pork').classList.toggle('hide',b.dataset.t!=='pork');});
+
+// 사진 크게 보기
+const lb=document.getElementById('lb'), lbi=lb.querySelector('img');
+document.querySelectorAll('#masonry img').forEach(i=>i.onclick=()=>{lbi.src=i.src;lb.classList.add('on')});
+lb.onclick=()=>lb.classList.remove('on');
+
+// 지금 영업 중인지 (한국 시간)
+(function(){const now=new Date(new Date().toLocaleString('en-US',{timeZone:'Asia/Seoul'}));const d=now.getDay(),m=now.getHours()*60+now.getMinutes();
+const row=document.querySelector('#hrs tr[data-d="'+d+'"]'); if(row) row.classList.add('today');
+const live=document.getElementById('live'); const open=d!==0&&m>=540&&m<1260;
+live.classList.toggle('open',open); live.querySelector('span').textContent=open?'지금 영업 중':(d===0?'오늘은 정기휴무':'지금은 영업 시간이 아닙니다');})();
+
+// 영상 자동 재생 보조
+const hv=document.getElementById('heroVideo'); hv.play&&hv.play().catch(()=>{});
+</script>
+</body>
+</html>
