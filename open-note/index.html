@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>오픈 준비 노트</title>
+<meta name="description" content="가게 오픈 일정, 장비, 업체, 예산을 한곳에서 챙기는 앱">
+<meta name="theme-color" content="#2f6fed">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="오픈 준비 노트">
+<script>
+var APP = 'https://script.google.com/macros/s/AKfycbyy_3QaORgVka72Ukkl-4ZPqfqYnbHWS0KVi1JdwZviX6iRDacG-WPj0LHi-egQIzDQjw/exec';
+var standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+if (standalone || /[?&]go=1/.test(location.search)) location.replace(APP);
+</script>
+<style>
+:root{--bg:#f5f5f2;--card:#fff;--fg:#1b1b1b;--muted:#71716c;--line:#e6e6e1;--ac:#2f6fed}
+@media (prefers-color-scheme:dark){:root{--bg:#141414;--card:#1e1e1e;--fg:#f2f2f2;--muted:#9a9a95;--line:#2e2e2e;--ac:#6b9bff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif}
+.w{max-width:520px;margin:0 auto;padding:40px 20px 60px}
+.logo{width:84px;height:84px;border-radius:20px;display:block}
+h1{font-size:26px;letter-spacing:-.02em;margin:18px 0 4px}
+.sub{color:var(--muted);margin:0}
+.btn{display:block;text-align:center;text-decoration:none;border:0;width:100%;border-radius:14px;padding:15px;font-size:16px;font-weight:700;margin-top:12px;cursor:pointer}
+.main{background:var(--fg);color:var(--bg);margin-top:28px}
+.inst{background:var(--ac);color:#fff;display:none}
+.card{background:var(--card);border-radius:14px;padding:16px 18px;margin-top:16px}
+.card b{display:block;margin-bottom:6px}
+ol{margin:0;padding-left:20px}
+li{margin:3px 0}
+.muted{color:var(--muted);font-size:13.5px}
+.spl{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<script>if (standalone || /[?&]go=1/.test(location.search)) document.write('<div class="spl"><img class="logo" src="icon-192.png" alt=""><div>여는 중</div></div>');</script>
+<div class="w">
+  <img class="logo" src="icon-192.png" alt="">
+  <h1>오픈 준비 노트</h1>
+  <p class="sub">가게 오픈 일정, 장비, 업체, 예산을 한곳에서 챙기는 앱</p>
+  <a class="btn main" id="open">앱 열기</a>
+  <button class="btn inst" id="inst">휴대폰에 앱 설치하기</button>
+  <div class="card"><b>휴대폰 홈 화면에 앱 아이콘 만들기</b>
+    <ol>
+      <li>안드로이드(삼성 등): 크롬 오른쪽 위 점 3개 → <b style="display:inline">홈 화면에 추가</b> 또는 <b style="display:inline">앱 설치</b></li>
+      <li>아이폰: 사파리 아래쪽 공유 단추(네모에 화살표) → <b style="display:inline">홈 화면에 추가</b></li>
+      <li>홈 화면에 생긴 파란 달력 아이콘을 누르면 바로 열려요.</li>
+    </ol>
+  </div>
+  <div class="card"><b>처음 한 번만</b>
+    <ol>
+      <li>구글 계정으로 로그인해요. 내 자료는 내 구글 드라이브에만 저장돼요.</li>
+      <li>"Google에서 인증하지 않은 앱" 화면이 나오면 <b style="display:inline">오픈 준비 노트(안전하지 않음) 앱으로 이동</b>을 눌러요.</li>
+      <li>권한 화면에서 <b style="display:inline">모두 선택</b>에 체크하고 <b style="display:inline">계속</b>을 눌러요.</li>
+    </ol>
+    <p class="muted" style="margin:8px 0 0">이 앱은 아직 구글 심사 전이라 경고가 나와요. 앱이 만든 파일과 시트만 다뤄요.</p>
+  </div>
+</div>
+<script>
+document.getElementById('open').href = APP;
+var dp = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); dp = e; document.getElementById('inst').style.display = 'block'; });
+document.getElementById('inst').onclick = function () { if (dp) { dp.prompt(); dp = null; this.style.display = 'none'; } };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
