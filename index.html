@@ -301,6 +301,28 @@ function ifGauge(C){var P=C.P,own=P==='day'?{r:null,n:0}:ifCorrDays(C.days),use=
  h+='<div style="display:flex;align-items:baseline;gap:10px;margin-top:6px"><div class="big" style="margin:0">'+r.toFixed(2)+'</div><div style="font-weight:800" class="'+(r>=0.4?'gold':'')+'">'+vd+'</div></div>';
  h+='<div class="gz">'+tr+'<span class="mk" style="left:'+(v*100)+'%">지금</span>'+tk+'</div><div class="gzl"><span>0 관계 없음</span><span>1 관계 많음</span></div>';
  h+='<div class="lb" style="margin-top:8px;line-height:1.5">'+ex+'.<br>기준: '+md(use.s)+' ~ '+md(use.e)+', 장부와 유입이 다 있는 '+use.n+'일'+(!mine&&P!=='day'?'<br>(이 기간은 그런 날이 '+own.n+'일이라 8일이 되면 이 기간만 따로 계산해요)':'')+'</div></div>';return h}
+function ifScData(C){var all=[];for(var s=C.first;s<=C.last;s=addD(s,1))all.push(ifFill({s:s,e:s},C.X.M,C.X.SD,C.last));
+ var ok=function(x){return x.sales>0&&x.pv>0&&x.nd===1&&x.past===1},inP={};dates(C.b).forEach(function(s){inP[s]=1});
+ return all.filter(ok).map(function(x){return {s:x.s,x:x.pv,y:x.sales,on:!!inP[x.s]}})}
+function ifScatter(){var svg=$('ifsc');if(!svg)return;var C=ifCtx(),Pts=ifScData(C),W=svg.clientWidth||340,H=250,L=42,R=12,T=12,Bm=34,w=W-L-R,hh=H-T-Bm,cs=getComputedStyle(document.documentElement);
+ var gold=cs.getPropertyValue('--gold').trim(),line=cs.getPropertyValue('--line').trim(),mut=cs.getPropertyValue('--muted').trim(),txt=cs.getPropertyValue('--text').trim();
+ if(Pts.length<3){svg.innerHTML='';$('ifscTip').textContent='장부 매출과 유입이 둘 다 있는 날이 3일 이상 되면 나와요';return}
+ var xs=Pts.map(function(p){return p.x}),ys=Pts.map(function(p){return p.y}),x0=Math.min.apply(null,xs),x1=Math.max.apply(null,xs),y0=Math.min.apply(null,ys),y1=Math.max.apply(null,ys);
+ var px=(x1-x0)*.08||10,py=(y1-y0)*.08||10000;x0=Math.max(0,x0-px);x1+=px;y0=Math.max(0,y0-py);y1+=py;
+ var X=function(v){return L+(v-x0)/(x1-x0)*w},Y=function(v){return T+hh-(v-y0)/(y1-y0)*hh};
+ var o='';[0,.5,1].forEach(function(fr){var yv=y0+(y1-y0)*fr,xv=x0+(x1-x0)*fr;o+='<line x1="'+L+'" x2="'+(L+w)+'" y1="'+Y(yv)+'" y2="'+Y(yv)+'" stroke="'+line+'"/><text x="'+(L-5)+'" y="'+(Y(yv)+3)+'" text-anchor="end">'+man(yv)+'</text><text x="'+X(xv)+'" y="'+(T+hh+14)+'" text-anchor="middle">'+f(xv)+'</text>'});
+ o+='<text x="'+(L+w)+'" y="'+(H-2)+'" text-anchor="end">플레이스 유입 (회) →</text><text x="'+L+'" y="'+(H-2)+'">↑ 장부 총매출</text>';
+ var n=xs.length,mx=0,my=0,sxy=0,sxx=0,i;for(i=0;i<n;i++){mx+=xs[i];my+=ys[i]}mx/=n;my/=n;for(i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)*(xs[i]-mx)}
+ if(sxx){var k=sxy/sxx,a=my-k*mx,xa=x0,xb=x1;o+='<line x1="'+X(xa)+'" y1="'+Y(a+k*xa)+'" x2="'+X(xb)+'" y2="'+Y(a+k*xb)+'" stroke="#7ee0a0" stroke-width="2" stroke-dasharray="6 4"/>'}
+ var anyOn=Pts.some(function(p){return p.on});
+ Pts.forEach(function(p,j){if(!p.on||!anyOn)o+='<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="4" fill="'+(anyOn?mut:gold)+'" opacity="'+(anyOn?.45:.8)+'"/>'});
+ Pts.forEach(function(p){if(p.on&&anyOn)o+='<circle cx="'+X(p.x)+'" cy="'+Y(p.y)+'" r="'+(S.ifScSel===p.s?7:5.5)+'" fill="'+gold+'" stroke="#121110" stroke-width="1.5"/>'});
+ if(S.ifScSel){var q=Pts.filter(function(p){return p.s===S.ifScSel})[0];if(q)o+='<circle cx="'+X(q.x)+'" cy="'+Y(q.y)+'" r="9" fill="none" stroke="'+txt+'" stroke-width="2"/>'}
+ svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=o;
+ var cnt=Pts.filter(function(p){return p.on}).length;
+ if(!S.ifScSel)$('ifscTip').innerHTML=(anyOn?'<b style="color:var(--gold)">노란 점</b>: 지금 보는 기간 '+cnt+'일 · 회색 점: 나머지 날':'점 하나가 하루예요')+' · 점을 누르면 날짜가 나와요';
+ svg.onclick=function(e){var rc=svg.getBoundingClientRect(),cx=(e.clientX-rc.left)*W/rc.width,cy=(e.clientY-rc.top)*H/rc.height,best=null,bd=1e9;Pts.forEach(function(p){var d=Math.pow(X(p.x)-cx,2)+Math.pow(Y(p.y)-cy,2);if(d<bd){bd=d;best=p}});
+  if(!best||bd>900){S.ifScSel=null;ifScatter();return}S.ifScSel=best.s;ifScatter();$('ifscTip').innerHTML='<b style="color:var(--text)">'+md(best.s)+' ('+wd(best.s)+')</b> · 유입 '+f(best.x)+'회 · 총매출 '+man(best.y)+'원 · 1회당 '+f(best.y/best.x)+'원'}}
 function inflow(){
  var rows=ifRows();if(!S.ifTried&&!S.ifLoading)inflowLoad();
  var P=S.ifp||'day',h='<div class="seg" id="ifper">'+[['day','일별'],['week','주별'],['month','월별'],['range','기간']].map(function(x){return '<button data-v="'+x[0]+'" class="'+(P===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
@@ -317,7 +339,7 @@ function inflow(){
   '<div class="card"><div class="lb">'+unitN+' 장부 총매출</div><div class="mid">'+salesTxt+'</div><div class="lb">'+salesSub+'</div></div>'+
   '<div class="card"><div class="lb">유입 1회당 매출</div><div class="mid">'+(b.sales&&b.spv?f(b.sales/b.spv)+'원':'—')+'</div><div class="lb">'+(P==='day'?'':(b.sd<b.past&&b.sales?'장부 있는 '+b.sd+'일 기준 · ':'')+'하루 평균 유입 '+f(b.past?b.pv/b.past:0)+'회')+'</div></div>'+
   '<div class="card"><div class="lb">'+unitN+' 성별</div><div class="mid">'+(b.f+b.m?'여 '+Math.round(b.f/(b.f+b.m)*100)+' · 남 '+(100-Math.round(b.f/(b.f+b.m)*100)):'집계 전')+'</div><div class="lb">'+(b.f+b.m?'단위 %':'네이버가 며칠 뒤 채워요')+'</div></div></div>';
- h+=ifGauge(C);
+ h+=ifGauge(C);h+='<div class="card"><div class="h" style="margin:0 0 4px">상관관계도<span>점 하나 = 하루</span></div><div class="lb" style="margin-bottom:6px;line-height:1.5">점들이 왼쪽 아래에서 오른쪽 위로 올라가면 유입이 많을수록 매출도 많다는 뜻이에요. 초록 점선이 그 방향이에요.</div><svg class="ifsvg" id="ifsc" style="height:250px"></svg><div class="lb" id="ifscTip" style="margin-top:6px;min-height:18px"></div></div>';
  var gt=P==='day'?'그날 하루':P==='week'?'이번 주 7일':P==='month'?'이번 달 날짜별':'고른 기간 날짜별';
  h+='<div class="card"><div class="h" style="margin:0 0 6px">'+gt+' 그래프</div><div class="leg"><span><i></i>플레이스 유입</span><span><b></b>장부 총매출</span></div><svg class="ifsvg" id="ifc"></svg><div class="lb" id="ifTip" style="margin-top:6px;min-height:18px">'+(P==='day'?'그날 하루의 유입과 매출이에요':'막대를 누르면 그날 숫자가 나와요 · 한 번 더 누르면 그날 화면으로 가요')+'</div></div>';
  h+='<div class="h" style="margin-top:4px">'+ifLabel(P,b)+' 손님 정보<span>'+(P==='day'?'하루':P==='week'?'한 주':P==='month'?'한 달':len+'일')+' 합계</span></div>';
@@ -352,13 +374,13 @@ function ifDraw(){var svg=$('ifc');if(!svg||!ifRows().length)return;var C=ifCtx(
  if(P!=='day'&&S.ifTipI!=null&&B[S.ifTipI])$('ifTip').innerHTML=ifTipTxt(B[S.ifTipI]);
  $('ifHit').onclick=function(e){if(P==='day')return;var rc=svg.getBoundingClientRect(),i=Math.floor((e.clientX-rc.left-L*rc.width/W)/(bw*rc.width/W));if(i<0||i>=n||B[i].s>last)return;
   if(S.ifTipI===i){S.ifp='day';S.ifCur=B[i].s;S.ifTipI=null;render();window.scrollTo(0,0);return}S.ifTipI=i;ifDraw()}}
-bind.inflow=function(){Array.prototype.forEach.call(document.querySelectorAll('#ifper button'),function(b){b.onclick=function(){S.ifp=b.dataset.v;S.ifTipI=null;render()}});
+bind.inflow=function(){Array.prototype.forEach.call(document.querySelectorAll('#ifper button'),function(b){b.onclick=function(){S.ifp=b.dataset.v;S.ifTipI=null;S.ifScSel=null;render()}});
  var rows=ifRows();if(!rows.length)return;var C=ifCtx(),last=C.last;
  if(C.P==='range'){var ch=function(){S.ifS=$('ifS').value||S.ifS;S.ifE=$('ifE').value||S.ifE;S.ifTipI=null;render()};$('ifS').onchange=ch;$('ifE').onchange=ch;
   Array.prototype.forEach.call(document.querySelectorAll('[data-q]'),function(c){c.onclick=function(){var q=c.dataset.q;if(q==='m'){S.ifS=last.slice(0,8)+'01';S.ifE=last}else if(q==='pm'){var p=ifShift('month',last.slice(0,8)+'01',-1);S.ifS=p;S.ifE=ifRange('month',p).e}else{S.ifE=last;S.ifS=addD(last,-(Number(q)-1))}S.ifTipI=null;render()}})}
  else{var mv=function(k){var nx=ifShift(C.P,C.b.s,k);if(nx>last)nx=last;if(ifRange(C.P,nx).e<C.first)return;if(nx<C.first)nx=C.first;S.ifCur=nx;S.ifTipI=null;render()};
   $('ifPrev').onclick=function(){if(C.b.s>C.first)mv(-1)};$('ifNext').onclick=function(){if(C.b.e<last)mv(1)}}
- ifDraw()};
+ ifDraw();ifScatter()};
 function start(){$('loginV').classList.add('hide');$('appV').classList.remove('hide');try{var c=JSON.parse(localStorage.getItem('cache')||'null');if(c)setData(c)}catch(e){}load()}
 if(localStorage.getItem('tok'))start();else showLogin();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
