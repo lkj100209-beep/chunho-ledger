@@ -106,7 +106,7 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
 .gz .mk:after{content:'';display:block;width:4px;height:26px;margin:2px auto 0;border-radius:2px;background:var(--text)}
 .gz .tk{position:absolute;top:20px;transform:translateX(-50%);font-size:10px;color:var(--muted)}
 .gzl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:2px}
-</style></head><body>
+.chips::-webkit-scrollbar{display:none}.chips{scrollbar-width:none}</style></head><body>
 <div class="load" id="load"></div>
 <div id="loginV" class="login hide">
  <img src="icon-192.png" alt="">
@@ -266,8 +266,8 @@ function logV(){return '<button class="btn s" id="back" style="margin-bottom:10p
 $('refresh').onclick=function(){S.ifTried=0;inflowLoad();load().then(function(){toast('최신 내용으로 바꿨어요')})};
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&localStorage.getItem('tok'))load()});
 
-// ===== 유입: 고른 기간 하나(하루·한 주·한 달)의 유입·매출·손님 정보 =====
-// 유입 자료는 업무지시판 '마케팅_플레이스유입' 탭(매일 오전 11시 AI가 스마트플레이스 통계에서 기록). 서버 요청 'inflow'.
+// ===== 유입: 일별(그날만) · 주별(그 주 7일) · 월별(그 달 날짜별) · 기간(고른 날짜) =====
+// 유입 자료는 업무지시판 '마케팅_플레이스유입' 탭(매일 AI가 스마트플레이스 통계에서 기록). 서버 요청 'inflow'. 매출은 장부(days[].sales).
 var IFC='#ef7a8c',IMC='#5aa9e6',AGES=['10대','20대','30대','40대','50대','60대','70대+'],CHN=['네이버지도','네이버검색','네이버 광고','기타'];
 function inflowLoad(){if(S.ifLoading)return;S.ifLoading=1;S.ifErr='';call('inflow').then(function(j){S.ifLoading=0;S.inflow=j.data;S.ifTried=1;try{localStorage.setItem('ifCache',JSON.stringify(j.data))}catch(e){}if(TAB==='inflow')render()}).catch(function(e){S.ifLoading=0;S.ifTried=1;S.ifErr=e.message;if(TAB==='inflow')render()})}
 function ifRows(){if(!S.inflow){try{S.inflow=JSON.parse(localStorage.getItem('ifCache')||'null')}catch(e){}}return S.inflow&&S.inflow.rows||[]}
@@ -275,55 +275,53 @@ function monday(s){var d=pd(s);d.setDate(d.getDate()-((d.getDay()+6)%7));return 
 function pear(a,b){var n=a.length,ma=0,mb=0,i,s=0,sa=0,sb=0;for(i=0;i<n;i++){ma+=a[i];mb+=b[i]}ma/=n;mb/=n;for(i=0;i<n;i++){s+=(a[i]-ma)*(b[i]-mb);sa+=(a[i]-ma)*(a[i]-ma);sb+=(b[i]-mb)*(b[i]-mb)}return sa&&sb?s/Math.sqrt(sa*sb):0}
 function ifRange(P,s){if(P==='day')return {s:s,e:s};if(P==='week'){var m=monday(s);return {s:m,e:addD(m,6)}}var y=+s.slice(0,4),mo=+s.slice(5,7);return {s:s.slice(0,8)+'01',e:iso(new Date(y,mo,0))}}
 function ifShift(P,s,k){var d=pd(s);if(P==='day')d.setDate(d.getDate()+k);else if(P==='week')d.setDate(d.getDate()+7*k);else{d.setDate(1);d.setMonth(d.getMonth()+k)}return iso(d)}
-function ifFill(b,M,SD,last){b.pv=0;b.f=0;b.m=0;b.u=0;b.af=[0,0,0,0,0,0,0];b.am=[0,0,0,0,0,0,0];b.ch=[0,0,0,0];b.kw={};b.sales=0;b.sd=0;b.past=0;b.nd=0;
+function ifFill(b,M,SD,last){b.pv=0;b.f=0;b.m=0;b.u=0;b.af=[0,0,0,0,0,0,0];b.am=[0,0,0,0,0,0,0];b.ch=[0,0,0,0];b.kw={};b.sales=0;b.sd=0;b.past=0;b.nd=0;b.spv=0;
  dates(b).forEach(function(s){if(s>last)return;b.past++;var r=M[s],k;if(r){b.nd++;b.pv+=r[1];b.f+=r[2];b.m+=r[3];b.u+=r[4];for(k=0;k<7;k++){b.af[k]+=r[5][k];b.am[k]+=r[6][k]}b.ch[0]+=r[7];b.ch[1]+=r[8];b.ch[2]+=r[9];b.ch[3]+=r[10];
   String(r[11]||'').split(', ').forEach(function(t){var mm=t.match(/^(.*)\((\d+)\)$/);if(mm)b.kw[mm[1]]=(b.kw[mm[1]]||0)+Number(mm[2])})}
-  if(SD[s]){b.sales+=SD[s];b.sd++}});
+  if(SD[s]){b.sales+=SD[s];b.sd++;if(r)b.spv+=r[1]}});
  b.full=b.sales>0&&b.past>0&&b.sd>=Math.max(1,Math.floor(b.past*0.85));return b}
-function ifLabel(P,b){return P==='day'?md(b.s)+' ('+wd(b.s)+')':P==='week'?md(b.s)+' ~ '+md(b.e):b.s.slice(0,4)+'년 '+Number(b.s.slice(5,7))+'월'}
-function ifWindow(P,cur,last){var out=[],i;
- if(P==='month'){var y=cur.slice(0,4);for(i=1;i<=12;i++)out.push(ifRange('month',y+'-'+String(i).padStart(2,'0')+'-01'));return out}
- var N=P==='day'?21:12,half=Math.floor(N/2),lastB=ifRange(P,last).s,curB=ifRange(P,cur).s,k=0,x=curB;
- while(k<half&&x<lastB){x=ifShift(P,x,1);k++}
- var start=ifShift(P,curB,-(N-1-k));for(i=0;i<N;i++)out.push(ifRange(P,ifShift(P,start,i)));return out}
-function ifCtx(){var rows=ifRows(),first=rows[0][0],last=rows[rows.length-1][0],P=S.ifp||'day';
- if(!S.ifCur||S.ifCur>last)S.ifCur=last;if(S.ifCur<first)S.ifCur=first;
- var M={},SD={};rows.forEach(function(r){M[r[0]]=r});(D.days||[]).forEach(function(x){if(x.sales>0)SD[x.d]=x.sales});
- var b=ifFill(ifRange(P,S.ifCur),M,SD,last);
- var pr=ifRange(P,P==='day'?addD(S.ifCur,-7):ifShift(P,b.s,-1));if(P!=='day'&&b.e>last)pr.e=addD(pr.s,b.past-1);ifFill(pr,M,SD,last);
- var W=ifWindow(P,S.ifCur,last).map(function(x){return ifFill(x,M,SD,last)});
- return {P:P,first:first,last:last,b:b,pr:pr,W:W}}
-function ifCorr(P){var rows=ifRows(),first=rows[0][0],last=rows[rows.length-1][0],M={},SD={},out=[];rows.forEach(function(r){M[r[0]]=r});(D.days||[]).forEach(function(x){if(x.sales>0)SD[x.d]=x.sales});
- var s=P==='day'?first:P==='week'?monday(first):first.slice(0,8)+'01',g=0;
- while(s<=last&&g++<800){var b=ifFill(ifRange(P,s),M,SD,last),len=dates(b).length;if(b.sales>0&&b.pv>0&&b.past===len&&b.nd===len&&b.sd>=Math.ceil(len*0.85))out.push(b);s=ifShift(P,ifRange(P,s).s,1)}
- return {r:out.length>=8?pear(out.map(function(x){return x.pv}),out.map(function(x){return x.sales})):null,n:out.length,s:out.length?out[0].s:'',e:out.length?out[out.length-1].e:''}}
-function ifGauge(P){var C=ifCorr(P),u=P==='day'?'일':P==='week'?'주':'달',h='<div class="card"><div class="h" style="margin:0">매출과 유입, 관계 있을까?<span>'+(P==='day'?'일별':P==='week'?'주별':'월별')+' 기준</span></div>';
+function ifMaps(){var rows=ifRows(),M={},SD={};rows.forEach(function(r){M[r[0]]=r});(D.days||[]).forEach(function(x){if(x.sales>0)SD[x.d]=x.sales});return {M:M,SD:SD,first:rows[0][0],last:rows[rows.length-1][0]}}
+function ifLen(b){return dates(b).length}
+function ifLabel(P,b){return P==='day'?md(b.s)+' ('+wd(b.s)+')':P==='week'?md(b.s)+' ~ '+md(b.e):P==='month'?b.s.slice(0,4)+'년 '+Number(b.s.slice(5,7))+'월':md(b.s)+' ~ '+md(b.e)+' ('+ifLen(b)+'일)'}
+function ifCtx(){var X=ifMaps(),P=S.ifp||'day',first=X.first,last=X.last,b,pr;
+ if(P==='range'){if(!S.ifE||S.ifE>last)S.ifE=last;if(S.ifE<first)S.ifE=first;if(!S.ifS)S.ifS=addD(S.ifE,-13);if(S.ifS<first)S.ifS=first;if(S.ifS>S.ifE){var t=S.ifS;S.ifS=S.ifE;S.ifE=t}
+  b=ifFill({s:S.ifS,e:S.ifE},X.M,X.SD,last);var len=ifLen(b);pr=ifFill({s:addD(b.s,-len),e:addD(b.s,-1)},X.M,X.SD,last)}
+ else{if(!S.ifCur||S.ifCur>last)S.ifCur=last;if(S.ifCur<first)S.ifCur=first;b=ifFill(ifRange(P,S.ifCur),X.M,X.SD,last);
+  pr=ifRange(P,P==='day'?addD(S.ifCur,-7):ifShift(P,b.s,-1));if(P!=='day'&&b.e>last)pr.e=addD(pr.s,Math.max(0,b.past-1));ifFill(pr,X.M,X.SD,last)}
+ var days=P==='day'?[b]:dates(b).map(function(s){return ifFill({s:s,e:s},X.M,X.SD,last)});
+ return {P:P,first:first,last:last,b:b,pr:pr,days:days,X:X}}
+function ifCorrDays(list){var v=list.filter(function(x){return x.sales>0&&x.pv>0&&x.nd===1&&x.past===1});return {r:v.length>=8?pear(v.map(function(x){return x.pv}),v.map(function(x){return x.sales})):null,n:v.length,s:v.length?v[0].s:'',e:v.length?v[v.length-1].s:''}}
+function ifGauge(C){var P=C.P,own=P==='day'?{r:null,n:0}:ifCorrDays(C.days),use=own,mine=own.r!==null;
+ if(!mine){var all=[];for(var s=C.first;s<=C.last;s=addD(s,1))all.push(ifFill({s:s,e:s},C.X.M,C.X.SD,C.last));use=ifCorrDays(all)}
+ var h='<div class="card"><div class="h" style="margin:0">매출과 유입, 관계 있을까?<span>'+(mine?'이 기간 날짜별':'전체 날짜별')+' 기준</span></div>';
  var tr='<div class="tr"><i style="width:20%;background:var(--line)"></i><i style="width:20%;background:rgba(242,182,50,.35)"></i><i style="width:30%;background:rgba(242,182,50,.65)"></i><i style="width:30%;background:var(--gold)"></i></div>';
  var tk=[0,.2,.4,.7,1].map(function(v){return '<span class="tk" style="left:'+(v*100)+'%">'+v+'</span>'}).join('');
- if(C.r===null){h+='<div class="mid" style="margin-top:6px">자료 쌓는 중</div><div class="gz">'+tr+tk+'</div><div class="lb">장부 매출과 유입이 둘 다 꽉 찬 '+(P==='day'?'날이':P==='week'?'주가':'달이')+' '+C.n+'개예요. 8개가 되면 계산해요.'+(P!=='day'?' 지금은 일별에서 확인해 주세요.':'')+'</div></div>';return h}
- var r=Math.round(C.r*100)/100,v=Math.max(0,Math.min(1,r)),vd=r<0?'관계 없음 (오히려 반대)':r<0.2?'거의 관계 없음':r<0.4?'약한 관계':r<0.7?'어느 정도 관계 있음':'강한 관계',
-  ex=r>=0.4?'유입이 많은 '+(P==='day'?'날':P==='week'?'주':'달')+'에 매출도 많은 편이에요':r>=0.2?'유입이 많을 때 매출이 조금 더 많은 정도예요':'유입이 많다고 매출이 많지는 않았어요';
+ if(use.r===null)return h+'<div class="mid" style="margin-top:6px">자료 쌓는 중</div><div class="gz">'+tr+tk+'</div><div class="lb">장부 매출과 유입이 둘 다 있는 날이 '+use.n+'일이에요. 8일부터 계산해요.</div></div>';
+ var r=Math.round(use.r*100)/100,v=Math.max(0,Math.min(1,r)),vd=r<0?'관계 없음 (오히려 반대)':r<0.2?'거의 관계 없음':r<0.4?'약한 관계':r<0.7?'어느 정도 관계 있음':'강한 관계',
+  ex=r>=0.4?'유입이 많은 날에 매출도 많은 편이에요':r>=0.2?'유입이 많을 때 매출이 조금 더 많은 정도예요':'유입이 많다고 매출이 많지는 않았어요';
  h+='<div style="display:flex;align-items:baseline;gap:10px;margin-top:6px"><div class="big" style="margin:0">'+r.toFixed(2)+'</div><div style="font-weight:800" class="'+(r>=0.4?'gold':'')+'">'+vd+'</div></div>';
- h+='<div class="gz">'+tr+'<span class="mk" style="left:'+(v*100)+'%">지금</span>'+tk+'</div>';
- h+='<div class="gzl"><span>0 관계 없음</span><span>1 관계 많음</span></div><div class="lb" style="margin-top:8px;line-height:1.5">'+ex+'.<br>기준: '+md(C.s)+' ~ '+md(C.e)+', 장부와 유입이 다 있는 '+C.n+u+'</div></div>';return h}
+ h+='<div class="gz">'+tr+'<span class="mk" style="left:'+(v*100)+'%">지금</span>'+tk+'</div><div class="gzl"><span>0 관계 없음</span><span>1 관계 많음</span></div>';
+ h+='<div class="lb" style="margin-top:8px;line-height:1.5">'+ex+'.<br>기준: '+md(use.s)+' ~ '+md(use.e)+', 장부와 유입이 다 있는 '+use.n+'일'+(!mine&&P!=='day'?'<br>(이 기간은 그런 날이 '+own.n+'일이라 8일이 되면 이 기간만 따로 계산해요)':'')+'</div></div>';return h}
 function inflow(){
  var rows=ifRows();if(!S.ifTried&&!S.ifLoading)inflowLoad();
- var P=S.ifp||'day',h='<div class="seg" id="ifper"><button data-v="day" class="'+(P==='day'?'on':'')+'">일별</button><button data-v="week" class="'+(P==='week'?'on':'')+'">주별</button><button data-v="month" class="'+(P==='month'?'on':'')+'">월별</button></div>';
+ var P=S.ifp||'day',h='<div class="seg" id="ifper">'+[['day','일별'],['week','주별'],['month','월별'],['range','기간']].map(function(x){return '<button data-v="'+x[0]+'" class="'+(P===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>';
  if(!rows.length)return h+'<div class="card"><div class="empty">'+(S.ifErr?'유입 자료를 못 불러왔어요: '+esc(S.ifErr):'유입 자료를 불러오는 중이에요…')+'</div></div>';
- var C=ifCtx(),b=C.b,pr=C.pr,last=C.last,part=P!=='day'&&b.e>last;
- var cmp=P==='day'?'지난주 '+wd(b.s):P==='week'?(part?'지난주 같은 기간':'지난주'):(part?'지난달 같은 기간':'지난달');
+ var C=ifCtx(),b=C.b,pr=C.pr,last=C.last,part=(P==='week'||P==='month')&&b.e>last,len=ifLen(b);
+ if(P==='range'){h+='<div class="card" style="padding:12px"><div class="g2"><label class="fi" style="margin:0"><span>시작 날짜</span><input type="date" id="ifS" value="'+b.s+'" min="'+C.first+'" max="'+last+'"></label><label class="fi" style="margin:0"><span>끝 날짜</span><input type="date" id="ifE" value="'+b.e+'" min="'+C.first+'" max="'+last+'"></label></div>'+
+  '<div class="chips" style="margin:10px 0 0">'+[['7','최근 7일'],['14','14일'],['30','30일'],['90','90일'],['m','이번 달'],['pm','지난달']].map(function(x){return '<button class="chip" data-q="'+x[0]+'">'+x[1]+'</button>'}).join('')+'</div><div style="text-align:center;font-weight:800;margin-top:8px">'+ifLabel(P,b)+'</div></div>'}
+ else h+='<div class="dnav"><button class="ib" id="ifPrev"'+(b.s<=C.first?' disabled style="opacity:.35"':'')+'>◀</button><div style="flex:1;text-align:center;font-weight:800">'+ifLabel(P,b)+(part?'<div class="lb" style="font-weight:400">'+md(last)+'까지 집계</div>':'')+'</div><button class="ib" id="ifNext"'+(b.e>=last?' disabled style="opacity:.35"':'')+'>▶</button></div>';
+ var cmp=P==='day'?'지난주 '+wd(b.s):P==='week'?(part?'지난주 같은 기간':'지난주'):P==='month'?(part?'지난달 같은 기간':'지난달'):'바로 앞 '+len+'일';
  var dl=function(a,p){if(!p)return '<span class="mut">'+cmp+' 자료 없음</span>';var x=Math.round((a-p)/p*100);return '<span class="'+(x>=0?'pos':'neg')+'">'+(x>=0?'▲ ':'▼ ')+Math.abs(x)+'%</span> <span class="mut">'+cmp+' 대비</span>'};
- h+='<div class="dnav"><button class="ib" id="ifPrev"'+(b.s<=C.first?' disabled style="opacity:.35"':'')+'>◀</button><div style="flex:1;text-align:center;font-weight:800">'+ifLabel(P,b)+(part?'<div class="lb" style="font-weight:400">'+md(last)+'까지 집계</div>':'')+'</div><button class="ib" id="ifNext"'+(b.e>=last?' disabled style="opacity:.35"':'')+'>▶</button></div>';
- var unitN=P==='day'?'이날':P==='week'?'이번 주':'이번 달';
+ var unitN=P==='day'?'이날':P==='week'?'이번 주':P==='month'?'이번 달':'이 기간';
  var salesTxt=b.sales?man(b.sales)+'원':'장부 없음',salesSub=b.sales?(b.full?(pr.full?dl(b.sales,pr.sales):'<span class="mut">장부 기준</span>'):'<span class="mut">장부 '+b.sd+'/'+b.past+'일만 입력</span>'):'<span class="mut">장부에 매출을 넣으면 나와요</span>';
- var W=C.W.filter(function(x){return x.full&&x.pv>0}),r=W.length>=8?pear(W.map(function(x){return x.pv}),W.map(function(x){return x.sales})):null;
- h+='<div class="g2" style="margin-bottom:12px"><div class="card"><div class="lb">플레이스 유입</div><div class="mid">'+f(b.pv)+'회</div><div class="lb">'+dl(b.pv,pr.pv)+'</div></div>'+
-  '<div class="card"><div class="lb">장부 총매출</div><div class="mid">'+salesTxt+'</div><div class="lb">'+salesSub+'</div></div>'+
-  '<div class="card"><div class="lb">유입 1회당 매출</div><div class="mid">'+(b.sales&&b.pv?f(b.sales/b.pv)+'원':'—')+'</div><div class="lb">'+(P==='day'?'':'하루 평균 유입 '+f(b.past?b.pv/b.past:0)+'회')+'</div></div>'+
+ h+='<div class="g2" style="margin-bottom:12px"><div class="card"><div class="lb">'+unitN+' 플레이스 유입</div><div class="mid">'+f(b.pv)+'회</div><div class="lb">'+dl(b.pv,pr.pv)+'</div></div>'+
+  '<div class="card"><div class="lb">'+unitN+' 장부 총매출</div><div class="mid">'+salesTxt+'</div><div class="lb">'+salesSub+'</div></div>'+
+  '<div class="card"><div class="lb">유입 1회당 매출</div><div class="mid">'+(b.sales&&b.spv?f(b.sales/b.spv)+'원':'—')+'</div><div class="lb">'+(P==='day'?'':(b.sd<b.past&&b.sales?'장부 있는 '+b.sd+'일 기준 · ':'')+'하루 평균 유입 '+f(b.past?b.pv/b.past:0)+'회')+'</div></div>'+
   '<div class="card"><div class="lb">'+unitN+' 성별</div><div class="mid">'+(b.f+b.m?'여 '+Math.round(b.f/(b.f+b.m)*100)+' · 남 '+(100-Math.round(b.f/(b.f+b.m)*100)):'집계 전')+'</div><div class="lb">'+(b.f+b.m?'단위 %':'네이버가 며칠 뒤 채워요')+'</div></div></div>';
- var rTxt=r===null?'':' · 그래프 기간 유입·매출 상관도 <b class="'+(r>=0.4?'pos':'')+'">'+(Math.round(r*100)/100).toFixed(2)+'</b>';
- h+=ifGauge(P);h+='<div class="card"><div class="leg"><span><i></i>플레이스 유입</span><span><b></b>장부 총매출</span></div><svg class="ifsvg" id="ifc"></svg><div class="lb" style="margin-top:6px">막대를 누르면 그 '+(P==='day'?'날':P==='week'?'주':'달')+'로 바뀌어요</div></div>';
- h+='<div class="h" style="margin-top:4px">'+ifLabel(P,b)+' 손님 정보<span>'+(P==='day'?'하루':P==='week'?'한 주':'한 달')+' 합계</span></div>';
+ h+=ifGauge(C);
+ var gt=P==='day'?'그날 하루':P==='week'?'이번 주 7일':P==='month'?'이번 달 날짜별':'고른 기간 날짜별';
+ h+='<div class="card"><div class="h" style="margin:0 0 6px">'+gt+' 그래프</div><div class="leg"><span><i></i>플레이스 유입</span><span><b></b>장부 총매출</span></div><svg class="ifsvg" id="ifc"></svg><div class="lb" id="ifTip" style="margin-top:6px;min-height:18px">'+(P==='day'?'그날 하루의 유입과 매출이에요':'막대를 누르면 그날 숫자가 나와요 · 한 번 더 누르면 그날 화면으로 가요')+'</div></div>';
+ h+='<div class="h" style="margin-top:4px">'+ifLabel(P,b)+' 손님 정보<span>'+(P==='day'?'하루':P==='week'?'한 주':P==='month'?'한 달':len+'일')+' 합계</span></div>';
  var fp=b.f+b.m?Math.round(b.f/(b.f+b.m)*100):0;
  h+='<div class="card"><div class="h" style="margin:0">성별<span>모름 '+f(b.u)+'회 제외</span></div>'+(b.f+b.m?'<div class="gbar"><div style="width:'+fp+'%;background:'+IFC+'">여성 '+fp+'% · '+f(b.f)+'</div><div style="width:'+(100-fp)+'%;background:'+IMC+'">남성 '+(100-fp)+'% · '+f(b.m)+'</div></div>':'<div class="lb" style="margin:8px 0">네이버가 아직 성별을 집계하지 않았어요 (보통 며칠 뒤 채워져요)</div>');
  var mx=Math.max.apply(null,b.af.concat(b.am))||1;
@@ -332,26 +330,35 @@ function inflow(){
  h+='<div class="card"><div class="h" style="margin:0 0 4px">어디서 들어왔나</div>'+CHN.map(function(c,i){return '<div class="bar"><span class="n">'+c+'</span><span class="t"><i style="width:'+(b.ch[i]/cm*100)+'%"></i></span><span class="v">'+f(b.ch[i])+' · '+Math.round(b.ch[i]/ct*100)+'%</span></div>'}).join('');
  var kws=Object.keys(b.kw).map(function(k){return [k,b.kw[k]]}).sort(function(x,y){return y[1]-x[1]}).slice(0,6);
  if(kws.length)h+='<div class="h" style="margin:12px 0 6px">많이 찾은 검색어<span>'+(P==='day'?'이날 상위 3개':'날마다 상위 3개 합계')+'</span></div><div class="kw">'+kws.map(function(k){return '<span>'+esc(k[0])+'<em>'+f(k[1])+'</em></span>'}).join('')+'</div>';
- h+='</div><a class="btn o" href="../" style="margin:4px 0 12px">장부 앱 열기</a><div class="lb" style="text-align:center;margin:4px 0 10px">유입은 매일 오전 11시에 AI가 스마트플레이스에서 가져와요 (어제까지)'+(S.inflow&&S.inflow.at?' · 마지막 '+esc(S.inflow.at):'')+'</div>';
+ h+='</div><a class="btn o" href="../" style="margin:4px 0 12px">장부 앱 열기</a><div class="lb" style="text-align:center;margin:4px 0 10px">유입은 매일 AI가 스마트플레이스에서 가져와요 (어제까지)'+(S.inflow&&S.inflow.at?' · 마지막 '+esc(S.inflow.at):'')+'</div>';
  return h}
-function ifDraw(){var svg=$('ifc');if(!svg||!ifRows().length)return;var C=ifCtx(),B=C.W,P=C.P,last=C.last,W=svg.clientWidth||340,H=230,L=34,R=40,T=14,Bm=22,w=W-L-R,hh=H-T-Bm,n=B.length,bw=w/n,cs=getComputedStyle(document.documentElement);
- var gold=cs.getPropertyValue('--gold').trim(),line=cs.getPropertyValue('--line').trim();
+function ifTipTxt(x){return '<b style="color:var(--text)">'+md(x.s)+' ('+wd(x.s)+')</b> · 유입 '+f(x.pv)+'회 · 총매출 '+(x.sales?man(x.sales)+'원':'장부 없음')+(x.sales&&x.pv?' · 1회당 '+f(x.sales/x.pv)+'원':'')}
+function ifDraw(){var svg=$('ifc');if(!svg||!ifRows().length)return;var C=ifCtx(),P=C.P,B=C.days,last=C.last,W=svg.clientWidth||340,H=230,L=34,R=40,T=P==='day'?30:14,Bm=P==='week'?34:22,w=W-L-R,hh=H-T-Bm,n=B.length,bw=w/n,cs=getComputedStyle(document.documentElement);
+ var gold=cs.getPropertyValue('--gold').trim(),line=cs.getPropertyValue('--line').trim(),txt=cs.getPropertyValue('--text').trim();
  var nice=function(v){if(v<=0)return 1;var p=Math.pow(10,Math.floor(Math.log10(v))),x=v/p,st=[1,1.5,2,2.5,3,4,5,6,8,10];for(var k=0;k<st.length;k++)if(x<=st[k])return st[k]*p;return 10*p};
- var pvMax=nice(Math.max.apply(null,B.map(function(b){return b.pv}))*1.3),sMax=nice(Math.max.apply(null,B.map(function(b){return b.full?b.sales:0}))*1.08);
+ var pvMax=nice(Math.max.apply(null,B.map(function(b){return b.pv}))*1.3),sMax=nice(Math.max.apply(null,B.map(function(b){return b.sales}))*1.15);
  var o='';[0,.5,1].forEach(function(fr){var y=T+hh-fr*hh;o+='<line x1="'+L+'" x2="'+(L+w)+'" y1="'+y+'" y2="'+y+'" stroke="'+line+'"/><text x="'+(L-5)+'" y="'+(y+3)+'" text-anchor="end">'+f(pvMax*fr)+'</text><text x="'+(L+w+5)+'" y="'+(y+3)+'">'+(fr?man(sMax*fr):'0')+'</text>'});
- var step=P==='day'?5:P==='week'?3:1,selI=-1;B.forEach(function(b,i){if(b.s===C.b.s)selI=i});var gap=P==='day'?3:P==='week'?2:1;
- B.forEach(function(b,i){var cx=L+i*bw+bw/2,on=b.s===C.b.s;if(b.s<=last){var bh=b.pv/pvMax*hh;o+='<rect x="'+(L+i*bw+bw*.14)+'" y="'+(T+hh-bh)+'" width="'+(bw*.72)+'" height="'+Math.max(0,bh)+'" rx="2" fill="'+gold+'" opacity="'+(on?1:(b.full?.42:.25))+'"/>'}
-  if(on)o+='<rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+hh+'" fill="'+gold+'" opacity=".08"/>';
-  if((i%step===0&&(P==='month'||Math.abs(i-selI)>=gap))||on)o+='<text x="'+cx+'" y="'+(H-6)+'" text-anchor="middle"'+(on?' style="fill:var(--text);font-weight:800"':'')+'>'+(P==='month'?Number(b.s.slice(5,7))+'월':md(b.s))+'</text>'});
- var seg=[],cur=[];B.forEach(function(b,i){if(b.full){cur.push([L+i*bw+bw/2,T+hh-b.sales/sMax*hh,b.s===C.b.s])}else if(cur.length){seg.push(cur);cur=[]}});if(cur.length)seg.push(cur);
- seg.forEach(function(sg){if(sg.length>1)o+='<path d="M'+sg.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}).join('L')+'" fill="none" stroke="#7ee0a0" stroke-width="2.4" stroke-dasharray="6 4"/>';sg.forEach(function(q){o+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(q[2]?5:3)+'" fill="#7ee0a0" stroke="#121110" stroke-width="1.5"/>'})});
+ var step=P==='range'?Math.max(1,Math.ceil(n/6)):1,bwR=P==='day'?Math.min(bw*.36,70):(bw<4?bw*.9:bw*.72);
+ B.forEach(function(b,i){var cx=L+i*bw+bw/2,sel=S.ifTipI===i,lab='';
+  if(b.s<=last){var bh=b.pv/pvMax*hh;o+='<rect x="'+(cx-bwR/2)+'" y="'+(T+hh-bh)+'" width="'+bwR+'" height="'+Math.max(0,bh)+'" rx="2" fill="'+gold+'" opacity="'+(S.ifTipI==null||sel?.85:.35)+'"/>';
+   if(P==='day')o+='<text x="'+cx+'" y="'+(T+hh-bh-6)+'" text-anchor="middle" style="fill:'+txt+';font-size:12px;font-weight:800">'+f(b.pv)+'회</text>'}
+  if(sel)o+='<rect x="'+(L+i*bw)+'" y="'+T+'" width="'+bw+'" height="'+hh+'" fill="'+gold+'" opacity=".1"/>';
+  if(P==='day')lab=md(b.s)+' ('+wd(b.s)+')';else if(P==='week'){lab=md(b.s);o+='<text x="'+cx+'" y="'+(H-4)+'" text-anchor="middle"'+(sel?' style="fill:'+txt+';font-weight:800"':'')+'>'+wd(b.s)+'</text>'}else if(P==='month'){var dn=+b.s.slice(8);if(dn===1||dn%5===0)lab=String(dn)}else if(i%step===0)lab=md(b.s);
+  if(lab)o+='<text x="'+cx+'" y="'+(H-(P==='week'?18:6))+'" text-anchor="middle"'+(sel?' style="fill:'+txt+';font-weight:800"':'')+'>'+lab+'</text>'});
+ var seg=[],cur=[];B.forEach(function(b,i){if(b.sales>0&&b.s<=last){cur.push([L+i*bw+bw/2,T+hh-b.sales/sMax*hh,b])}else if(cur.length){seg.push(cur);cur=[]}});if(cur.length)seg.push(cur);
+ seg.forEach(function(sg){if(sg.length>1)o+='<path d="M'+sg.map(function(q){return q[0].toFixed(1)+','+q[1].toFixed(1)}).join('L')+'" fill="none" stroke="#7ee0a0" stroke-width="2.4" stroke-dasharray="6 4"/>';
+  sg.forEach(function(q){var r=P==='day'?6:(n>45?2:3);o+='<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+r+'" fill="#7ee0a0" stroke="#121110" stroke-width="1.5"/>';if(P==='day')o+='<text x="'+(q[0]+10)+'" y="'+(q[1]+4)+'" style="fill:#7ee0a0;font-size:12px;font-weight:800">'+man(q[2].sales)+'원</text>'})});
  o+='<rect x="'+L+'" y="'+T+'" width="'+w+'" height="'+(hh+Bm)+'" fill="transparent" id="ifHit"/>';
  svg.setAttribute('viewBox','0 0 '+W+' '+H);svg.innerHTML=o;
- $('ifHit').onclick=function(e){var rc=svg.getBoundingClientRect(),i=Math.floor((e.clientX-rc.left-L*rc.width/W)/(bw*rc.width/W));if(i<0||i>=n||B[i].s>last)return;S.ifCur=B[i].s<C.first?C.first:B[i].s;var y=window.scrollY;render();window.scrollTo(0,y)}}
-bind.inflow=function(){Array.prototype.forEach.call(document.querySelectorAll('#ifper button'),function(b){b.onclick=function(){S.ifp=b.dataset.v;render()}});
- var rows=ifRows();if(!rows.length)return;var C=ifCtx();
- var mv=function(k){var nx=ifShift(C.P,C.b.s,k);if(nx>C.last)nx=C.last;if(ifRange(C.P,nx).e<C.first)return;if(nx<C.first)nx=C.first;S.ifCur=nx;render()};
- $('ifPrev').onclick=function(){if(C.b.s>C.first)mv(-1)};$('ifNext').onclick=function(){if(C.b.e<C.last)mv(1)};
+ if(P!=='day'&&S.ifTipI!=null&&B[S.ifTipI])$('ifTip').innerHTML=ifTipTxt(B[S.ifTipI]);
+ $('ifHit').onclick=function(e){if(P==='day')return;var rc=svg.getBoundingClientRect(),i=Math.floor((e.clientX-rc.left-L*rc.width/W)/(bw*rc.width/W));if(i<0||i>=n||B[i].s>last)return;
+  if(S.ifTipI===i){S.ifp='day';S.ifCur=B[i].s;S.ifTipI=null;render();window.scrollTo(0,0);return}S.ifTipI=i;ifDraw()}}
+bind.inflow=function(){Array.prototype.forEach.call(document.querySelectorAll('#ifper button'),function(b){b.onclick=function(){S.ifp=b.dataset.v;S.ifTipI=null;render()}});
+ var rows=ifRows();if(!rows.length)return;var C=ifCtx(),last=C.last;
+ if(C.P==='range'){var ch=function(){S.ifS=$('ifS').value||S.ifS;S.ifE=$('ifE').value||S.ifE;S.ifTipI=null;render()};$('ifS').onchange=ch;$('ifE').onchange=ch;
+  Array.prototype.forEach.call(document.querySelectorAll('[data-q]'),function(c){c.onclick=function(){var q=c.dataset.q;if(q==='m'){S.ifS=last.slice(0,8)+'01';S.ifE=last}else if(q==='pm'){var p=ifShift('month',last.slice(0,8)+'01',-1);S.ifS=p;S.ifE=ifRange('month',p).e}else{S.ifE=last;S.ifS=addD(last,-(Number(q)-1))}S.ifTipI=null;render()}})}
+ else{var mv=function(k){var nx=ifShift(C.P,C.b.s,k);if(nx>last)nx=last;if(ifRange(C.P,nx).e<C.first)return;if(nx<C.first)nx=C.first;S.ifCur=nx;S.ifTipI=null;render()};
+  $('ifPrev').onclick=function(){if(C.b.s>C.first)mv(-1)};$('ifNext').onclick=function(){if(C.b.e<last)mv(1)}}
  ifDraw()};
 function start(){$('loginV').classList.add('hide');$('appV').classList.remove('hide');try{var c=JSON.parse(localStorage.getItem('cache')||'null');if(c)setData(c)}catch(e){}load()}
 if(localStorage.getItem('tok'))start();else showLogin();
