@@ -101,6 +101,11 @@ details summary{list-style:none;cursor:pointer}details summary::-webkit-details-
 .arow i{display:block;height:12px;border-radius:3px}.arow em{font-style:normal;color:var(--muted);font-size:11px;padding:0 4px}
 .kw{display:flex;flex-wrap:wrap;gap:6px}.kw span{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 10px;font-size:12px}.kw span em{font-style:normal;color:var(--muted);margin-left:4px}
 .nav{display:none!important}main{padding-bottom:calc(24px + var(--sb))!important}
+.gz{position:relative;margin:30px 4px 26px}.gz .tr{display:flex;height:14px;border-radius:7px;overflow:hidden}
+.gz .tr i{display:block;height:100%}.gz .mk{position:absolute;top:-24px;transform:translateX(-50%);text-align:center;font-size:12px;font-weight:800;color:var(--text);white-space:nowrap}
+.gz .mk:after{content:'';display:block;width:4px;height:26px;margin:2px auto 0;border-radius:2px;background:var(--text)}
+.gz .tk{position:absolute;top:20px;transform:translateX(-50%);font-size:10px;color:var(--muted)}
+.gzl{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:2px}
 </style></head><body>
 <div class="load" id="load"></div>
 <div id="loginV" class="login hide">
@@ -288,6 +293,19 @@ function ifCtx(){var rows=ifRows(),first=rows[0][0],last=rows[rows.length-1][0],
  var pr=ifRange(P,P==='day'?addD(S.ifCur,-7):ifShift(P,b.s,-1));if(P!=='day'&&b.e>last)pr.e=addD(pr.s,b.past-1);ifFill(pr,M,SD,last);
  var W=ifWindow(P,S.ifCur,last).map(function(x){return ifFill(x,M,SD,last)});
  return {P:P,first:first,last:last,b:b,pr:pr,W:W}}
+function ifCorr(P){var rows=ifRows(),first=rows[0][0],last=rows[rows.length-1][0],M={},SD={},out=[];rows.forEach(function(r){M[r[0]]=r});(D.days||[]).forEach(function(x){if(x.sales>0)SD[x.d]=x.sales});
+ var s=P==='day'?first:P==='week'?monday(first):first.slice(0,8)+'01',g=0;
+ while(s<=last&&g++<800){var b=ifFill(ifRange(P,s),M,SD,last),len=dates(b).length;if(b.sales>0&&b.pv>0&&b.past===len&&b.nd===len&&b.sd>=Math.ceil(len*0.85))out.push(b);s=ifShift(P,ifRange(P,s).s,1)}
+ return {r:out.length>=8?pear(out.map(function(x){return x.pv}),out.map(function(x){return x.sales})):null,n:out.length,s:out.length?out[0].s:'',e:out.length?out[out.length-1].e:''}}
+function ifGauge(P){var C=ifCorr(P),u=P==='day'?'일':P==='week'?'주':'달',h='<div class="card"><div class="h" style="margin:0">매출과 유입, 관계 있을까?<span>'+(P==='day'?'일별':P==='week'?'주별':'월별')+' 기준</span></div>';
+ var tr='<div class="tr"><i style="width:20%;background:var(--line)"></i><i style="width:20%;background:rgba(242,182,50,.35)"></i><i style="width:30%;background:rgba(242,182,50,.65)"></i><i style="width:30%;background:var(--gold)"></i></div>';
+ var tk=[0,.2,.4,.7,1].map(function(v){return '<span class="tk" style="left:'+(v*100)+'%">'+v+'</span>'}).join('');
+ if(C.r===null){h+='<div class="mid" style="margin-top:6px">자료 쌓는 중</div><div class="gz">'+tr+tk+'</div><div class="lb">장부 매출과 유입이 둘 다 꽉 찬 '+(P==='day'?'날이':P==='week'?'주가':'달이')+' '+C.n+'개예요. 8개가 되면 계산해요.'+(P!=='day'?' 지금은 일별에서 확인해 주세요.':'')+'</div></div>';return h}
+ var r=Math.round(C.r*100)/100,v=Math.max(0,Math.min(1,r)),vd=r<0?'관계 없음 (오히려 반대)':r<0.2?'거의 관계 없음':r<0.4?'약한 관계':r<0.7?'어느 정도 관계 있음':'강한 관계',
+  ex=r>=0.4?'유입이 많은 '+(P==='day'?'날':P==='week'?'주':'달')+'에 매출도 많은 편이에요':r>=0.2?'유입이 많을 때 매출이 조금 더 많은 정도예요':'유입이 많다고 매출이 많지는 않았어요';
+ h+='<div style="display:flex;align-items:baseline;gap:10px;margin-top:6px"><div class="big" style="margin:0">'+r.toFixed(2)+'</div><div style="font-weight:800" class="'+(r>=0.4?'gold':'')+'">'+vd+'</div></div>';
+ h+='<div class="gz">'+tr+'<span class="mk" style="left:'+(v*100)+'%">지금</span>'+tk+'</div>';
+ h+='<div class="gzl"><span>0 관계 없음</span><span>1 관계 많음</span></div><div class="lb" style="margin-top:8px;line-height:1.5">'+ex+'.<br>기준: '+md(C.s)+' ~ '+md(C.e)+', 장부와 유입이 다 있는 '+C.n+u+'</div></div>';return h}
 function inflow(){
  var rows=ifRows();if(!S.ifTried&&!S.ifLoading)inflowLoad();
  var P=S.ifp||'day',h='<div class="seg" id="ifper"><button data-v="day" class="'+(P==='day'?'on':'')+'">일별</button><button data-v="week" class="'+(P==='week'?'on':'')+'">주별</button><button data-v="month" class="'+(P==='month'?'on':'')+'">월별</button></div>';
@@ -304,7 +322,7 @@ function inflow(){
   '<div class="card"><div class="lb">유입 1회당 매출</div><div class="mid">'+(b.sales&&b.pv?f(b.sales/b.pv)+'원':'—')+'</div><div class="lb">'+(P==='day'?'':'하루 평균 유입 '+f(b.past?b.pv/b.past:0)+'회')+'</div></div>'+
   '<div class="card"><div class="lb">'+unitN+' 성별</div><div class="mid">'+(b.f+b.m?'여 '+Math.round(b.f/(b.f+b.m)*100)+' · 남 '+(100-Math.round(b.f/(b.f+b.m)*100)):'집계 전')+'</div><div class="lb">'+(b.f+b.m?'단위 %':'네이버가 며칠 뒤 채워요')+'</div></div></div>';
  var rTxt=r===null?'':' · 그래프 기간 유입·매출 상관도 <b class="'+(r>=0.4?'pos':'')+'">'+(Math.round(r*100)/100).toFixed(2)+'</b>';
- h+='<div class="card"><div class="leg"><span><i></i>플레이스 유입</span><span><b></b>장부 총매출</span></div><svg class="ifsvg" id="ifc"></svg><div class="lb" style="margin-top:6px">막대를 누르면 그 '+(P==='day'?'날':P==='week'?'주':'달')+'로 바뀌어요'+rTxt+'</div></div>';
+ h+=ifGauge(P);h+='<div class="card"><div class="leg"><span><i></i>플레이스 유입</span><span><b></b>장부 총매출</span></div><svg class="ifsvg" id="ifc"></svg><div class="lb" style="margin-top:6px">막대를 누르면 그 '+(P==='day'?'날':P==='week'?'주':'달')+'로 바뀌어요</div></div>';
  h+='<div class="h" style="margin-top:4px">'+ifLabel(P,b)+' 손님 정보<span>'+(P==='day'?'하루':P==='week'?'한 주':'한 달')+' 합계</span></div>';
  var fp=b.f+b.m?Math.round(b.f/(b.f+b.m)*100):0;
  h+='<div class="card"><div class="h" style="margin:0">성별<span>모름 '+f(b.u)+'회 제외</span></div>'+(b.f+b.m?'<div class="gbar"><div style="width:'+fp+'%;background:'+IFC+'">여성 '+fp+'% · '+f(b.f)+'</div><div style="width:'+(100-fp)+'%;background:'+IMC+'">남성 '+(100-fp)+'% · '+f(b.m)+'</div></div>':'<div class="lb" style="margin:8px 0">네이버가 아직 성별을 집계하지 않았어요 (보통 며칠 뒤 채워져요)</div>');
