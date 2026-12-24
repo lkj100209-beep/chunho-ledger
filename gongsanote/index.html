@@ -106,6 +106,7 @@ table{width:100%;border-collapse:collapse;font-size:14.5px}th{background:#EAEFEF
 .er{display:flex;align-items:center;background:#fff;border-radius:10px;margin-bottom:6px;padding-left:12px;font-size:16px;min-height:46px}.er .g{flex:1;min-height:46px;text-align:left}.er .g small{display:block;font-size:13px;color:var(--sub)}.er .u{width:44px;height:44px;text-align:center;color:var(--blue);font-size:18px}
 .ad{display:grid;grid-template-columns:1fr 76px;gap:8px;margin-top:9px}.ad input{min-height:48px;border:1.5px solid var(--edge);border-radius:10px;background:#fff;padding:8px 12px;font-size:16px;width:100%}
 @media (max-width:350px){.steps{grid-template-columns:repeat(3,1fr)}.ed input{width:136px}}
+.emb .bar .bk{visibility:hidden}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 </head>
@@ -209,8 +210,15 @@ function syncPays(s){
 let cur={v:'cal',p:{}},UI={open:{}};
 const go=(v,p={},rep)=>{cur={v,p};history[rep?'replaceState':'pushState'](cur,'');render(true)};
 const errTxt=e=>e==='denied'?'비밀번호가 맞지 않습니다':e==='locked'?'여러 번 틀려서 10분 동안 잠겼습니다':e==='off'?'사용이 멈춘 앱입니다':e==='net'?'인터넷 연결을 확인해 주세요':'처리하지 못했습니다. 잠시 뒤 다시 해 주세요.';
-const edDirty=()=>{UI.ed.dirty=true;render()};
-async function openEdit(pin){const r=await api({a:'pin',c:CODE,pin});if(!r.ok)return errTxt(r.error);UI.pin=pin;UI.ed={pin,rev:r.rev,cfg:full(r.cfg)};closeSheet();go('edit')}
+// 사장님 관제탑 안에서 열릴 때: EMB는 수정 창, VIEW는 그 옆 미리보기 (예시 공사만 보인다)
+const EMB=Q.has('embed')&&parent!==window,VIEW=Q.has('view')&&parent!==window;
+if(EMB)document.documentElement.classList.add('emb');
+const tell=k=>{if(EMB&&UI.ed)parent.postMessage({gs:k||'cfg',cfg:UI.ed.cfg,dirty:!!UI.ed.dirty},'*')};
+addEventListener('message',e=>{const d=e.data;if(!VIEW||e.source!==parent||!d||!S.ready)return;
+  if(d.gs==='cfg'){REC={rev:0,msg:'',...REC,on:true,cfg:d.cfg};useCfg();if(!SOLD)S.set={...C.set};render()}
+  if(d.gs==='go'&&V[d.v]){cur={v:d.v,p:d.v==='cal'||!S.sites[0]?{}:{id:S.sites[0].id}};render(true)}});
+const edDirty=()=>{UI.ed.dirty=true;render();tell()};
+async function openEdit(pin){const r=await api({a:'pin',c:CODE,pin});if(!r.ok)return errTxt(r.error);UI.pin=pin;UI.ed={pin,rev:r.rev,cfg:full(r.cfg)};closeSheet();go('edit');tell()}
 const back=()=>{if(cur.v==='edit'&&UI.ed&&UI.ed.dirty)return ask('저장하지 않고 나갈까요?','고친 내용이 없어집니다.','그냥 나가기',()=>{UI.ed=null;back()});if(cur.v==='cal')return;history.length>1?history.back():go('cal',{},true)};
 addEventListener('popstate',e=>{if($('#sheet').classList.contains('on')){closeSheet();history.pushState(cur,'');return}if(cur.v==='edit'&&UI.ed&&UI.ed.dirty){history.pushState(cur,'');return back()}cur=e.state&&V[e.state.v]?e.state:{v:'cal',p:{}};render(true)});
 function render(top){
@@ -497,7 +505,7 @@ edup(d){const L=UI.ed.cfg.trades,i=+d.n;[L[i-1],L[i]]=[L[i],L[i-1]];edDirty()},
 eddel(d){const L=UI.ed.cfg[d.k];if(d.k!=='favs'&&L.length<2)return toast('하나는 남겨 두어야 합니다');L.splice(+d.n,1);edDirty()},
 edfav(d){const f=UI.ed.cfg.favs[d.n]||{};sheet(f.n?'단가 고치기':'새로 넣기',`<div class="two">${inp('이름','n',f.n,'autocomplete="off"')}${inp('규격','s',f.s,'autocomplete="off" placeholder="없으면 비움"')}</div><div class="two">${inp('단위','u',f.u,'autocomplete="off" placeholder="예: 장"')}${inp('내가 쓰는 돈','c',f.c?won(f.c):'','data-won inputmode="numeric" class="r" placeholder="0"')}</div>${acts()}`,'edfav',`data-n="${d.n??''}"`)},
 async edsave(d,el){const e=UI.ed;if(!e.cfg.app.trim())return toast('앱 이름을 적어 주세요');if(SOLD&&!e.cfg.co.name.trim())return toast('업체 이름을 적어 주세요');el.disabled=true;el.textContent='저장하는 중입니다';const r=await api({a:'save',c:CODE,pin:e.pin,rev:e.rev,cfg:e.cfg});el.disabled=false;el.textContent='저장';
-  if(!r.ok)return toast(r.error==='old'?'다른 기기에서 먼저 고쳤습니다. 나갔다가 다시 열어 주세요.':errTxt(r.error));REC={...REC,rev:r.rev,cfg:r.cfg};await put('kv','cfg',REC);UI.ed=null;useCfg();save();go(S.ready?'set':'cal',{},true);toast('저장했습니다')},
+  if(!r.ok)return toast(r.error==='old'?'다른 기기에서 먼저 고쳤습니다. 나갔다가 다시 열어 주세요.':errTxt(r.error));REC={...REC,rev:r.rev,cfg:r.cfg};await put('kv','cfg',REC);if(EMB){UI.ed={pin:e.pin,rev:r.rev,cfg:full(r.cfg),k:e.k};useCfg();render();tell('saved');return toast('저장했습니다. 바로 반영됐습니다')}UI.ed=null;useCfg();save();go(S.ready?'set':'cal',{},true);toast('저장했습니다')},
 install(){sheet('휴대폰 첫 화면에 넣기',`<p class="msg"><b>아이폰</b>
 1. 사파리로 이 주소를 엽니다.
 2. 아래쪽 공유 단추(네모에 화살표)를 누릅니다.
@@ -541,7 +549,7 @@ document.addEventListener('input',e=>{const t=e.target;
   if(t.form&&t.form.dataset.f==='sub'&&$('#stot'))stot();
   if(t.id==='rate'){setRate(num(t.value));$('#rcalc').innerHTML=rcalc(cs());document.querySelectorAll('.pc button').forEach(b=>b.classList.toggle('on',+b.dataset.n===cs().rate))}
   if(t.dataset.ir){const s=cs(),i=s.items.find(x=>x.id===t.dataset.ir);i.rate=Math.min(maxRate(s.mode),num(t.value));save();$('#rcalc').innerHTML=rcalc(s)}
-  if(t.dataset.ed){const[a,b]=t.dataset.ed.split('.'),g=UI.ed.cfg,v=t.dataset.ed==='set.rate'?Math.min(maxRate(g.set.mode),num(t.value)):t.dataset.ed==='co.valid'?Math.round(num(t.value)):t.value;b?g[a][b]=v:g[a]=v;UI.ed.dirty=true}
+  if(t.dataset.ed){const[a,b]=t.dataset.ed.split('.'),g=UI.ed.cfg,v=t.dataset.ed==='set.rate'?Math.min(maxRate(g.set.mode),num(t.value)):t.dataset.ed==='co.valid'?Math.round(num(t.value)):t.value;b?g[a][b]=v:g[a]=v;UI.ed.dirty=true;tell()}
   if(t.dataset.fin){const f=UI.fin,k=t.dataset.fin;if(k==='date')f.date=t.value;else if(k==='price')f.price=num(t.value);else f.k[k]=num(t.value);$('#fcalc').innerHTML=fcalc()}
 });
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='rate')t.value=cs().rate;if(t.name==='start'&&t.form){const n=t.form.elements.end;if(n&&n.value<t.value)n.value=t.value}});
@@ -573,6 +581,7 @@ function demo(){
   if(!REC&&SOLD){$('#app').innerHTML='<div class="hi"><p>앱을 준비하는 중입니다</p></div>';const e=await loadCfg();if(!REC)return e==='none'?stop('주소가 맞지 않습니다','받은 링크나 QR로 다시 열어 주세요.'):stop('인터넷 연결이 필요합니다','처음 한 번은 인터넷에 연결된 상태로 열어 주세요.')}else loadCfg();
   if(SOLD&&INAPP)mem('gongsanote-code',CODE);useCfg();
   if(history.state&&V[history.state.v]&&!['finish','edit','off','hello'].includes(history.state.v))cur=history.state;else history.replaceState(cur,'');
+  if(VIEW){S=fresh();S.ready=true;useCfg();if(!SOLD)S.set={...C.set};demo();cur={v:'cal',p:{}};history.replaceState(cur,'');parent.postMessage({gs:'ready'},'*')}
   render(true);if(pinH){const e=await openEdit(pinH);if(e)toast(e)}
   if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 })();
