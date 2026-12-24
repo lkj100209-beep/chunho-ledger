@@ -1,5 +1,5 @@
 // 공사노트: 인터넷이 없어도 열리게 하는 파일. 같은 주소의 다른 앱 저장분은 건드리지 않는다.
-const P='gongsanote-'+(self.registration.scope.endsWith('/app/')?'app':'sample')+'-',C=P+'3';
+const P='gongsanote-'+(self.registration.scope.endsWith('/app/')?'app':'sample')+'-',C=P+'4';
 const CORE=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>(x.startsWith(P)&&x!==C)||x==='gongsanote-v1').map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
